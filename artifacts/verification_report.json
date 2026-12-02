@@ -1,0 +1,13 @@
+{
+  "num_seeds": 100,
+  "total_timesteps_evaluated": 47799,
+  "exact_action_matches": 45893,
+  "action_agreement_pct": 96.012,
+  "mean_seed_agreement_pct": 95.939,
+  "perfect_agreement_seeds": 0,
+  "orig_mean_return": 477.99,
+  "recompiled_mean_return": 492.28,
+  "return_difference": 14.29,
+  "ast_node_count": 115,
+  "max_depth": 4
+}
