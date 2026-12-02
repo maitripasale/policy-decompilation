@@ -4,6 +4,9 @@ import numpy as np
 from sklearn.tree import DecisionTreeClassifier, _tree
 from typing import Dict, Any, Tuple, Optional, Callable
 
+# Shared default so demo, CLI, web server and verification build the same tree.
+DEFAULT_CCP_ALPHA = 0.001
+
 class PolicyDecompiler:
     """
     Domain-agnostic decompiler.
@@ -23,7 +26,7 @@ class PolicyDecompiler:
         actions: np.ndarray,
         max_depth: Optional[int] = 4,
         min_samples_leaf: int = 5,
-        ccp_alpha: float = 0.002
+        ccp_alpha: float = DEFAULT_CCP_ALPHA
     ) -> Dict[str, Any]:
         obs_dim = observations.shape[1]
         if self.feature_names is None:

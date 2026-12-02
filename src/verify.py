@@ -30,6 +30,9 @@ class RoundTripVerifier:
 
         total_timesteps = 0
         exact_matches = 0
+        code_matches = 0
+        code_vs_net_matches = 0
+        code_perfect_seeds = 0
         seed_agreements = []
         orig_returns = []
         rec_returns = []
@@ -41,6 +44,8 @@ class RoundTripVerifier:
 
             ep_steps = 0
             ep_matches = 0
+            ep_code_matches = 0
+            ep_code_vs_net = 0
             ep_orig_r = 0
 
             # Run original policy to generate ground truth trajectory
@@ -64,10 +69,18 @@ class RoundTripVerifier:
 
                 if a_orig == a_rec:
                     ep_matches += 1
+                if a_orig == a_code:
+                    ep_code_matches += 1
+                if a_code == a_rec:
+                    ep_code_vs_net += 1
                 ep_steps += 1
 
             total_timesteps += ep_steps
             exact_matches += ep_matches
+            code_matches += ep_code_matches
+            code_vs_net_matches += ep_code_vs_net
+            if ep_code_matches == ep_steps:
+                code_perfect_seeds += 1
             seed_acc = (ep_matches / ep_steps) * 100.0 if ep_steps > 0 else 100.0
             seed_agreements.append(seed_acc)
             orig_returns.append(ep_orig_r)
@@ -94,6 +107,9 @@ class RoundTripVerifier:
             "action_agreement_pct": round(overall_agreement, 3),
             "mean_seed_agreement_pct": round(float(np.mean(seed_agreements)), 3),
             "perfect_agreement_seeds": int(sum(1 for acc in seed_agreements if acc == 100.0)),
+            "code_action_agreement_pct": round(100.0 * code_matches / total_timesteps, 3),
+            "code_perfect_seeds": code_perfect_seeds,
+            "code_vs_recompiled_agreement_pct": round(100.0 * code_vs_net_matches / total_timesteps, 3),
             "orig_mean_return": round(float(np.mean(orig_returns)), 2),
             "recompiled_mean_return": round(float(np.mean(rec_returns)), 2),
             "return_difference": round(float(np.mean(rec_returns) - np.mean(orig_returns)), 2)
