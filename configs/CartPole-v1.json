@@ -1,0 +1,25 @@
+{
+  "env_id": "CartPole-v1",
+  "algo": "ppo",
+  "seed": 0,
+  "hidden_dims": [16, 8],
+  "value_hidden_dims": [64, 64],
+  "n_envs": 8,
+  "total_timesteps": 200000,
+  "eval_freq": 10000,
+  "eval_seeds": [2000, 2020],
+  "stop_at_eval_mean": 500,
+  "success_threshold": 475,
+  "output": "models/CartPole-v1/ppo_16x8.pt",
+  "notes": "Hyperparameters from RL Baselines3 Zoo (ppo.yml, CartPole-v1) with constant schedules; policy network 16x8 to match the original demo.",
+  "hyperparams": {
+    "n_steps": 32,
+    "batch_size": 256,
+    "gae_lambda": 0.8,
+    "gamma": 0.98,
+    "n_epochs": 20,
+    "ent_coef": 0.0,
+    "learning_rate": 0.001,
+    "clip_range": 0.2
+  }
+}

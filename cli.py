@@ -136,6 +136,61 @@ def cmd_demo(args):
     run_demo()
 
 # -----------------------------------------------------------------------------
+# RESEARCH PIPELINE COMMANDS
+# -----------------------------------------------------------------------------
+def cmd_train_rl(args):
+    from train_sb3 import train
+    with open(args.config, encoding="utf-8") as f:
+        train(json.load(f))
+
+
+def cmd_benchmark(args):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from benchmark import run
+    run(args.env, args.model, "results", args.tag, args.curve_points)
+
+
+def cmd_decompile_weights(args):
+    from agents import load_policy
+    from envs import get_spec
+    from evaluate import collect_rollouts
+    from exact_decompiler import ExactReLUDecompiler
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from benchmark import float32_box
+
+    spec = get_spec(args.env)
+    env = gym.make(spec.env_id, **spec.env_kwargs)
+    policy, _ = load_policy(args.model or spec.default_model, env.observation_space.shape[0], env.action_space.n)
+    env.close()
+    rolls = collect_rollouts(spec.env_id, policy.get_action, spec.train_seeds, spec.env_kwargs)
+    X = np.concatenate([np.array(r[0]) for r in rolls.values()]).astype(np.float64)
+    bounds = float32_box(spec.certified_bounds) if spec.certified_bounds else None
+    dec = ExactReLUDecompiler(policy, spec.feature_names).fit(X, bounds)
+    logging.info(f"Neurons: {dec.summary()}")
+    code = dec.code(args.digits)
+    if args.output:
+        os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
+        with open(args.output, "w", encoding="utf-8") as f:
+            f.write(code)
+        logging.info(f"Wrote {args.output}")
+    else:
+        print(code)
+
+
+def cmd_planted(args):
+    import runpy
+    sys.argv = [sys.argv[0]]  # run every planted rule
+    runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "run_planted.py"),
+                   run_name="__main__")
+
+
+def cmd_report(args):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from make_report import main as report_main
+    report_main()
+
+
+# -----------------------------------------------------------------------------
 # MAIN CLI DISPATCHER
 # -----------------------------------------------------------------------------
 def main():
@@ -195,6 +250,26 @@ def main():
     p_web.add_argument("--port", type=int, default=5000, help="Port to serve on")
     p_web.add_argument("--host", type=str, default="127.0.0.1", help="Host interface")
 
+    # --- Research pipeline (multi-environment) ---------------------------------
+    p_tsb = subparsers.add_parser("train-rl", help="Train a ReLU policy with SB3 from a JSON config")
+    p_tsb.add_argument("config", help="e.g. configs/MountainCar-v0.json")
+
+    p_bench = subparsers.add_parser("benchmark", help="Run every decompiler on one environment")
+    p_bench.add_argument("--env", default="CartPole-v1")
+    p_bench.add_argument("--model", default=None, help="Defaults to the environment's registered model")
+    p_bench.add_argument("--tag", default=None)
+    p_bench.add_argument("--curve-points", type=int, default=10)
+
+    p_dw = subparsers.add_parser("decompile-weights",
+                                 help="Write the weight-based program for one model (certified if bounds are known)")
+    p_dw.add_argument("--env", default="CartPole-v1")
+    p_dw.add_argument("--model", default=None)
+    p_dw.add_argument("--digits", type=int, default=None, help="Round coefficients (lossy)")
+    p_dw.add_argument("--output", default=None, help="Output .py path (default: print)")
+
+    subparsers.add_parser("planted", help="Run planted-program validation")
+    subparsers.add_parser("report", help="Write results/SUMMARY.md from all results")
+
     args = parser.parse_args()
     setup_logger(args.verbose)
 
@@ -210,7 +285,12 @@ def main():
         "recompile": cmd_recompile,
         "verify": cmd_verify,
         "demo": cmd_demo,
-        "web": cmd_web
+        "web": cmd_web,
+        "train-rl": cmd_train_rl,
+        "benchmark": cmd_benchmark,
+        "decompile-weights": cmd_decompile_weights,
+        "planted": cmd_planted,
+        "report": cmd_report,
     }
 
     dispatch[args.command](args)

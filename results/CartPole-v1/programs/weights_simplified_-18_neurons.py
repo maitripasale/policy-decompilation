@@ -4,12 +4,13 @@ def decompiled_policy(obs):
     Kept neurons: 6. Coefficients rounded to 3 significant digits.
     """
     cart_x, cart_v, pole_theta, pole_omega = obs
-    # hidden layer 1: 6 switching neuron(s)
-    L1_N1 = max(0.0, -0.208*cart_x - 0.0262*cart_v - 0.0273*pole_theta + 0.49*pole_omega + 0.0982)
-    L1_N3 = max(0.0, 0.354*cart_x + 0.0705*cart_v + 0.217*pole_theta - 0.103*pole_omega - 0.288)
-    L1_N4 = max(0.0, 0.418*cart_x + 0.0648*cart_v - 0.251*pole_theta + 0.164*pole_omega - 0.265)
-    L1_N5 = max(0.0, -0.344*cart_x - 0.228*cart_v - 0.0308*pole_theta + 0.516*pole_omega - 0.0916)
-    L1_N9 = max(0.0, 0.108*cart_x + 0.454*cart_v - 0.0266*pole_theta - 0.249*pole_omega - 0.339)
-    L1_N13 = max(0.0, -0.228*cart_x + 0.546*cart_v - 0.0904*pole_theta + 0.0213*pole_omega + 0.193)
-    score = 0.0519*cart_x + 0.372*cart_v + 0.407*pole_theta + 1.38*pole_omega + 0.472*L1_N1 - 0.0576*L1_N3 - 0.285*L1_N4 + 0.416*L1_N5 - 0.416*L1_N9 - 0.354*L1_N13 - 0.00367
+    # hidden layer 1: 5 switching neuron(s)
+    L1_N3 = max(0.0, -0.665*cart_x + 0.23*cart_v + 0.489*pole_theta - 0.227*pole_omega - 0.184)
+    L1_N7 = max(0.0, 0.53*cart_x - 0.0278*cart_v + 1.24*pole_theta + 0.757*pole_omega + 0.294)
+    L1_N10 = max(0.0, 0.286*cart_x + 0.0719*cart_v - 0.564*pole_theta - 1.41*pole_omega + 0.126)
+    L1_N11 = max(0.0, 0.346*cart_x - 0.453*cart_v - 1.55*pole_theta - 0.593*pole_omega + 0.169)
+    L1_N13 = max(0.0, 0.819*cart_x + 0.404*cart_v + 0.577*pole_theta + 0.385*pole_omega + 0.185)
+    # hidden layer 2: 1 switching neuron(s)
+    L2_N3 = max(0.0, 0.119*cart_x + 1.13*cart_v + 2.6*pole_theta + 2.49*pole_omega - 0.132*L1_N3 + 0.367*L1_N7 + 0.809*L1_N10 - 0.349*L1_N11 + 0.56*L1_N13 + 0.118)
+    score = 0.971*cart_x + 7.17*cart_v + 20.3*pole_theta + 17*pole_omega + 2.95*L1_N3 + 2.43*L1_N7 - 1.44*L1_N10 - 2.97*L1_N11 + 2.36*L1_N13 + 0.674*L2_N3 + 0.194
     return 1 if score > 0 else 0

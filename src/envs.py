@@ -22,6 +22,7 @@ class EnvSpec:
     train_seeds: range = range(500, 530)     # states used to decompile
     test_seeds: range = range(1000, 1100)    # unseen states used to evaluate
     env_kwargs: Dict = field(default_factory=dict)
+    default_model: str = ""
 
 
 # CartPole-v1 terminates when |cart_x| > 2.4 or |pole_theta| > 12 deg, so every
@@ -36,9 +37,33 @@ CARTPOLE = EnvSpec(
     certified_bounds=([-2.4, -3.0, -0.2095, -3.5], [2.4, 3.0, 0.2095, 3.5]),
     bounds_note=("cart_x and pole_theta: termination limits (exact). "
                  "cart_v in [-3, 3] and pole_omega in [-3.5, 3.5]: assumed."),
+    default_model="models/CartPole-v1/ppo_16x8.pt",
 )
 
-REGISTRY: Dict[str, EnvSpec] = {CARTPOLE.env_id: CARTPOLE}
+# MountainCar-v0 clips position to [-1.2, 0.6] and velocity to [-0.07, 0.07]
+# inside step(), so the observation space IS the reachable box: fully certified.
+MOUNTAINCAR = EnvSpec(
+    env_id="MountainCar-v0",
+    feature_names=["position", "velocity"],
+    action_names=["push_left", "no_push", "push_right"],
+    certified_bounds=([-1.2, -0.07], [0.6, 0.07]),
+    bounds_note="Simulator clips both features to these limits (exact).",
+    default_model="models/MountainCar-v0/dqn_32x32.pt",
+)
+
+# Acrobot-v1 observes cos/sin of both joint angles (in [-1, 1]) and joint
+# velocities clipped to [-4*pi, 4*pi] and [-9*pi, 9*pi]: fully certified.
+_PI = 3.141592653589793
+ACROBOT = EnvSpec(
+    env_id="Acrobot-v1",
+    feature_names=["cos_a1", "sin_a1", "cos_a2", "sin_a2", "vel_a1", "vel_a2"],
+    action_names=["torque_neg", "torque_zero", "torque_pos"],
+    certified_bounds=([-1, -1, -1, -1, -4 * _PI, -9 * _PI], [1, 1, 1, 1, 4 * _PI, 9 * _PI]),
+    bounds_note="cos/sin are bounded by definition; simulator clips both velocities (exact).",
+    default_model="models/Acrobot-v1/dqn_32x32.pt",
+)
+
+REGISTRY: Dict[str, EnvSpec] = {s.env_id: s for s in (CARTPOLE, MOUNTAINCAR, ACROBOT)}
 
 
 def get_spec(env_id: str) -> EnvSpec:
