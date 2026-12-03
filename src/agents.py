@@ -105,7 +105,33 @@ def load_policy(path: str, obs_dim: Optional[int] = None, act_dim: Optional[int]
     return pol, info
 
 
-def export_sb3(model) -> MLPPolicy:
+def fold_input_affine(policy: MLPPolicy, scale: np.ndarray, shift: np.ndarray) -> MLPPolicy:
+    """
+    The policy was trained on x' = scale * x + shift. Returns an equivalent
+    policy on raw x by folding the map into the first layer:
+        W x' + b = (W * scale) x + (W @ shift + b)
+    Exact up to float rounding, so decompiled code uses raw physical units.
+    """
+    first = policy.net[0]
+    s = torch.as_tensor(np.asarray(scale), dtype=torch.float64)
+    t = torch.as_tensor(np.asarray(shift), dtype=torch.float64)
+    W, b = first.weight.detach().double(), first.bias.detach().double()
+    with torch.no_grad():
+        first.weight.copy_((W * s).float())
+        first.bias.copy_((W @ t + b).float())
+    return policy
+
+
+def unit_box_affine(low, high):
+    """(scale, shift) mapping [low, high] onto [-1, 1] per feature."""
+    low, high = np.asarray(low, dtype=np.float64), np.asarray(high, dtype=np.float64)
+    if np.any(~np.isfinite(low)) or np.any(~np.isfinite(high)) or np.any(high <= low):
+        raise ValueError("unit-box scaling needs finite bounds with high > low")
+    scale = 2.0 / (high - low)
+    return scale, -1.0 - low * scale
+
+
+def export_sb3(model, input_affine=None) -> MLPPolicy:
     """
     Copies the action-selecting network of a trained SB3 DQN or PPO model into
     an MLPPolicy. Requires ReLU activations and no shared feature layers.
@@ -136,4 +162,6 @@ def export_sb3(model) -> MLPPolicy:
         for src, dst in zip(linears, targets):
             dst.weight.copy_(src.weight.detach().cpu())
             dst.bias.copy_(src.bias.detach().cpu())
+    if input_affine is not None:
+        fold_input_affine(out, *input_affine)
     return out.eval()

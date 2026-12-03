@@ -23,7 +23,23 @@ import torch
 import torch.nn as nn
 
 sys.path.insert(0, os.path.dirname(__file__))
-from agents import export_sb3, save_policy  # noqa: E402
+from agents import export_sb3, save_policy, unit_box_affine  # noqa: E402
+
+
+class AffineObservation(gym.ObservationWrapper):
+    """Fixed (non-learned) observation rescaling: x' = scale * x + shift."""
+
+    def __init__(self, env, scale, shift):
+        super().__init__(env)
+        self.scale = np.asarray(scale, dtype=np.float32)
+        self.shift = np.asarray(shift, dtype=np.float32)
+        low = env.observation_space.low * self.scale + self.shift
+        high = env.observation_space.high * self.scale + self.shift
+        self.observation_space = gym.spaces.Box(np.minimum(low, high), np.maximum(low, high),
+                                                dtype=np.float32)
+
+    def observation(self, obs):
+        return (obs * self.scale + self.shift).astype(np.float32)
 
 
 def evaluate_policy_fixed_seeds(policy, env_id, seeds, env_kwargs=None):
@@ -57,7 +73,16 @@ def train(config: dict) -> dict:
     torch.manual_seed(seed)
     np.random.seed(seed)
     n_envs = int(config.get("n_envs", 1))
-    venv = make_vec_env(env_id, n_envs=n_envs, seed=seed, env_kwargs=config.get("env_kwargs"))
+    affine, wrapper, wrapper_kwargs = None, None, None
+    if config.get("scale_obs_to_unit_box"):
+        # Rescale with the environment's fixed observation bounds (not running
+        # statistics); folded exactly into the first layer at export time.
+        probe = gym.make(env_id, **(config.get("env_kwargs") or {}))
+        affine = unit_box_affine(probe.observation_space.low, probe.observation_space.high)
+        probe.close()
+        wrapper, wrapper_kwargs = AffineObservation, {"scale": affine[0], "shift": affine[1]}
+    venv = make_vec_env(env_id, n_envs=n_envs, seed=seed, env_kwargs=config.get("env_kwargs"),
+                        wrapper_class=wrapper, wrapper_kwargs=wrapper_kwargs)
 
     if algo == "dqn":
         model = DQN("MlpPolicy", venv, seed=seed, policy_kwargs=policy_kwargs, verbose=0, **hp)
@@ -79,7 +104,7 @@ def train(config: dict) -> dict:
         def _on_step(self):
             if self.num_timesteps >= self.next_at:
                 self.next_at += self.every
-                pol = export_sb3(self.model)
+                pol = export_sb3(self.model, input_affine=affine)
                 mean, worst = evaluate_policy_fixed_seeds(pol, env_id, eval_seeds, config.get("env_kwargs"))
                 history.append({"timesteps": int(self.num_timesteps), "eval_mean": mean, "eval_min": worst})
                 print(f"  step {self.num_timesteps:>8} | eval mean {mean:8.2f} | min {worst:8.2f}", flush=True)

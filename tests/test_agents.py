@@ -66,6 +66,28 @@ def test_load_rejects_wrong_env_shape(tmp_path):
         load_policy(path, obs_dim=2, act_dim=3)
 
 
+def test_input_rescaling_folds_exactly():
+    from agents import fold_input_affine, unit_box_affine
+    torch.manual_seed(0)
+    pol = MLPPolicy(2, (16, 16), 3)
+    scale, shift = unit_box_affine([-1.2, -0.07], [0.6, 0.07])
+    X = np.random.default_rng(0).uniform([-1.2, -0.07], [0.6, 0.07], size=(2000, 2))
+    with torch.no_grad():
+        on_scaled = pol(torch.as_tensor(X * scale + shift, dtype=torch.float32)).argmax(1)
+    fold_input_affine(pol, scale, shift)
+    with torch.no_grad():
+        logits = pol(torch.as_tensor(X, dtype=torch.float32))
+    s = torch.sort(logits, dim=1).values
+    clear = (s[:, -1] - s[:, -2]) > 1e-4
+    assert torch.equal(logits.argmax(1)[clear], on_scaled[clear])
+
+
+def test_unit_box_affine_rejects_unbounded():
+    from agents import unit_box_affine
+    with pytest.raises(ValueError):
+        unit_box_affine([-np.inf, 0], [1, 1])
+
+
 def test_activations_exposed_per_layer():
     pol = MLPPolicy(4, (6, 5, 3), 2)
     logits, acts = pol.forward_with_activations(torch.randn(7, 4))
