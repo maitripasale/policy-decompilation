@@ -41,7 +41,29 @@ Decompile from training seeds 500-529, evaluate on unseen seeds 1000-1099.
   often the original would agree on the candidate's own states (compounding errors).
 * **Program size** - AST node count.
 
-## CartPole-v1 results
+## Results across environments
+
+Full tables: `results/SUMMARY.md` (regenerate with `python cli.py report`).
+
+| Environment | Agent | Best decision tree | Weights, certified |
+|---|---|---|---|
+| CartPole-v1 | PPO, 16x8 | 92.78%, 0/100 perfect | **100.000%, 100/100** |
+| CartPole-v1 | REINFORCE, 16x8 (original demo) | 96.98%, 0/100 | **100.000%, 100/100** |
+| Acrobot-v1 | DQN, 32x32 | 94.66%, 2/100 | **100.000%, 100/100** |
+| MountainCar-v0 | DQN, 32x32 | 97.75%, 22/100 | **100.000%, 100/100** |
+
+Training is reproducible: `python cli.py train-rl configs/<env>.json` retrains
+the exact same weights (verified bit-for-bit for MountainCar). MountainCar
+needs fixed input rescaling to learn with a small network; the rescaling is
+folded into the first layer so decompiled code uses raw units. DQN on
+MountainCar is fragile: the same config run for 300k steps instead of 150k
+(which changes the exploration schedule) never reached the goal.
+
+Open problem: on every environment the exact program is long, and the
+current simplifier (linearising one neuron at a time) is erratic; on Acrobot
+the decision tree beats it at small program sizes.
+
+## CartPole-v1 results (original demo model)
 
 See `results/CartPole-v1/results.json` and `size_vs_agreement.png`.
 
