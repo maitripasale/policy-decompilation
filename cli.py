@@ -185,6 +185,12 @@ def cmd_planted(args):
                    run_name="__main__")
 
 
+def cmd_app(args):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from app.server.main import main as app_main
+    app_main(["--port", str(args.port)])
+
+
 def cmd_report(args):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from make_report import main as report_main
@@ -274,6 +280,8 @@ def main():
 
     subparsers.add_parser("planted", help="Run planted-program validation")
     subparsers.add_parser("report", help="Write results/SUMMARY.md from all results")
+    p_app = subparsers.add_parser("app", help="Launch the Policy Decompilation Explorer on http://127.0.0.1:8000")
+    p_app.add_argument("--port", type=int, default=8000)
 
     args = parser.parse_args()
     setup_logger(args.verbose)
@@ -296,6 +304,7 @@ def main():
         "decompile-weights": cmd_decompile_weights,
         "planted": cmd_planted,
         "report": cmd_report,
+        "app": cmd_app,
     }
 
     dispatch[args.command](args)
