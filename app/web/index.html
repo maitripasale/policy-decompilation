@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy Decompilation Explorer</title>
+  <meta name="description" content="Watch a trained reinforcement-learning agent and the code decompiled from it play side by side.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='monospace'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">{ }</span>
+      <div>
+        <h1>Policy Decompilation Explorer</h1>
+        <p class="tagline">A trained neural network and the code decompiled from it, playing the same game.</p>
+      </div>
+    </div>
+    <nav class="env-tabs" id="envTabs" aria-label="Environment"></nav>
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
+  </header>
+
+  <main class="layout">
+    <!-- Setup: what to run -->
+    <aside class="panel setup" aria-label="Setup">
+      <section class="card">
+        <h2 class="card-title">Game</h2>
+        <p class="muted small" id="envGoal"></p>
+        <label class="field">
+          <span>Trained agent</span>
+          <select id="agentSelect"></select>
+        </label>
+        <label class="field">
+          <span>Decompiled program</span>
+          <select id="methodSelect"></select>
+        </label>
+        <div class="field">
+          <span>Game seed <span class="muted small">(start position)</span></span>
+          <div class="input-row">
+            <input id="gameSeed" type="number" min="0" step="1" inputmode="numeric">
+            <button class="btn ghost" id="randomSeed" type="button" title="Pick a random unseen test game">Random</button>
+          </div>
+        </div>
+        <button class="btn primary block" id="runBtn" type="button">Play both</button>
+        <p class="error" id="setupError" role="alert" hidden></p>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <h2 class="card-title">This program, benchmark</h2>
+        <div id="methodStats" class="stats"></div>
+      </section>
+    </aside>
+
+    <!-- Replay -->
+    <section class="panel replay" aria-label="Replay">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Replay</h2>
+          <div class="legend">
+            <span><i class="dot net"></i>Network</span>
+            <span><i class="dot prog"></i>Program</span>
+            <span><i class="dot bad"></i>Different move</span>
+          </div>
+        </div>
+        <div class="stages">
+          <figure class="stage" id="stageNet">
+            <figcaption><b>The trained network plays</b><span class="muted" id="netSummary"></span></figcaption>
+            <canvas aria-label="Game played by the trained network"></canvas>
+            <div class="stage-badge" hidden></div>
+          </figure>
+          <figure class="stage" id="stageProg">
+            <figcaption><b>The decompiled program plays</b><span class="muted" id="progSummary"></span></figcaption>
+            <canvas aria-label="Game played by the decompiled program"></canvas>
+            <div class="stage-badge" hidden></div>
+          </figure>
+        </div>
+
+        <div class="player" id="player">
+          <button class="btn icon" id="playBtn" type="button" aria-label="Play">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="ic-play" fill="currentColor" d="M7 4v16l13-8z"/><path class="ic-pause" fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+          </button>
+          <button class="btn icon" id="stepBack" type="button" aria-label="Previous step">&#8249;</button>
+          <button class="btn icon" id="stepFwd" type="button" aria-label="Next step">&#8250;</button>
+          <div class="timeline">
+            <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Step">
+            <div class="ticks" id="ticks" aria-hidden="true"></div>
+          </div>
+          <span class="step-label" id="stepLabel">step 0</span>
+          <label class="speed">
+            <span class="visually-hidden">Speed</span>
+            <select id="speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+        </div>
+        <div class="timeline-key muted small">
+          <span>Red ticks: steps where the program would choose a different move.</span>
+          <label class="inline-toggle"><input type="checkbox" id="followProg"> Marks and code follow the program's game</label>
+        </div>
+
+        <div class="hud" id="hud"></div>
+      </div>
+    </section>
+
+    <!-- Code -->
+    <section class="panel code" aria-label="Program code">
+      <div class="card code-card">
+        <div class="card-head">
+          <h2 class="card-title">Program <span class="muted small" id="codeMeta"></span></h2>
+          <button class="btn ghost small" id="copyCode" type="button">Copy</button>
+        </div>
+        <p class="muted small" id="codeHint"></p>
+        <pre class="code-view" id="codeView" tabindex="0" aria-label="Program source"></pre>
+      </div>
+    </section>
+
+    <!-- Analysis tabs -->
+    <section class="panel analysis" aria-label="Analysis">
+      <div class="card">
+        <div class="tabs" role="tablist" id="tabs">
+          <button role="tab" aria-selected="true" data-tab="results">Results</button>
+          <button role="tab" aria-selected="false" data-tab="chart">Size vs faithfulness</button>
+          <button role="tab" aria-selected="false" data-tab="failures">Where programs fail</button>
+          <button role="tab" aria-selected="false" data-tab="explore">Rounding &amp; editing</button>
+          <button role="tab" aria-selected="false" data-tab="about">About</button>
+        </div>
+        <div class="tab-panel" role="tabpanel" data-panel="results" id="resultsPanel"></div>
+        <div class="tab-panel" role="tabpanel" data-panel="chart" id="chartPanel" hidden></div>
+        <div class="tab-panel" role="tabpanel" data-panel="failures" id="failuresPanel" hidden></div>
+        <div class="tab-panel" role="tabpanel" data-panel="explore" id="explorePanel" hidden></div>
+        <div class="tab-panel prose" role="tabpanel" data-panel="about" id="aboutPanel" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer muted small">
+    Runs locally: the backend loads the real trained networks from <code>models/</code> and the benchmark from <code>results/</code>.
+  </footer>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

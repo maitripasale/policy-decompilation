@@ -1,0 +1,86 @@
+/* Design tokens: colours, spacing, type. Light by default, dark via the OS or the toggle. */
+:root {
+  color-scheme: light;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #f0f3f7;
+  --line: #dde3ea;
+  --text: #17202b;
+  --text-2: #4b5868;
+  --text-3: #6b7786;
+  --accent: #2563eb;
+  --accent-soft: #dbe7fd;
+  --net: #2563eb;          /* the trained network */
+  --prog: #d97706;         /* the decompiled program */
+  --bad: #dc2626;          /* a disagreement */
+  --good: #15803d;
+  --ok-soft: #dcfce7;
+  --bad-soft: #fee2e2;
+  --code-bg: #f7f9fc;
+  --code-hl: #fff4d6;
+  --code-off: #9aa5b3;
+  --canvas-bg: #fbfcfe;
+  --canvas-ink: #2b3542;
+  --canvas-faint: #c9d1db;
+  --shadow: 0 1px 2px rgba(20, 30, 45, .06), 0 4px 16px rgba(20, 30, 45, .05);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --gap: 16px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e1319;
+    --surface: #151c25;
+    --surface-2: #1c2530;
+    --line: #2a3542;
+    --text: #e8edf3;
+    --text-2: #aab6c3;
+    --text-3: #8a96a4;
+    --accent: #5b8def;
+    --accent-soft: #1e2d4a;
+    --net: #5b8def;
+    --prog: #f0a93b;
+    --bad: #f05252;
+    --good: #3fbf6f;
+    --ok-soft: #173325;
+    --bad-soft: #3b1d1f;
+    --code-bg: #111821;
+    --code-hl: #3a3218;
+    --code-off: #5c6876;
+    --canvas-bg: #111821;
+    --canvas-ink: #dbe3ec;
+    --canvas-faint: #33404e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1319;
+  --surface: #151c25;
+  --surface-2: #1c2530;
+  --line: #2a3542;
+  --text: #e8edf3;
+  --text-2: #aab6c3;
+  --text-3: #8a96a4;
+  --accent: #5b8def;
+  --accent-soft: #1e2d4a;
+  --net: #5b8def;
+  --prog: #f0a93b;
+  --bad: #f05252;
+  --good: #3fbf6f;
+  --ok-soft: #173325;
+  --bad-soft: #3b1d1f;
+  --code-bg: #111821;
+  --code-hl: #3a3218;
+  --code-off: #5c6876;
+  --canvas-bg: #111821;
+  --canvas-ink: #dbe3ec;
+  --canvas-faint: #33404e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+}

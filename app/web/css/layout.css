@@ -1,0 +1,60 @@
+/* Page structure. Desktop: setup | replay, then code | analysis. Narrower screens stack. */
+.topbar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+.brand-mark {
+  display: grid; place-items: center; flex: none;
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--accent); color: #fff; font: 700 15px var(--mono);
+}
+.brand h1 { font-size: 1.05rem; }
+.tagline { color: var(--text-3); font-size: .85rem; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  grid-template-areas:
+    "setup replay"
+    "code  code"
+    "analysis analysis";
+  gap: var(--gap);
+  padding: var(--gap) 20px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+.setup { grid-area: setup; display: flex; flex-direction: column; gap: var(--gap); }
+.replay { grid-area: replay; min-width: 0; }
+.code { grid-area: code; min-width: 0; }
+.analysis { grid-area: analysis; min-width: 0; }
+
+@media (min-width: 1400px) {
+  .layout {
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-areas:
+      "setup replay code"
+      "analysis analysis analysis";
+  }
+  .code-card { height: 100%; }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "setup" "replay" "code" "analysis";
+    padding: 12px;
+    gap: 12px;
+  }
+  .topbar { padding: 10px 12px; gap: 10px; }
+  .tagline { display: none; }
+  /* phone header: title + theme button on one row, environment tabs full width below */
+  #themeToggle { order: 1; }
+  .env-tabs { order: 2; width: 100%; }
+  .env-tabs > button { flex: 1; }
+}
+
+.footer { text-align: center; padding: 8px 16px 24px; }
