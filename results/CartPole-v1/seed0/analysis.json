@@ -1,0 +1,1060 @@
+{
+  "env": "CartPole-v1",
+  "training_seed": 0,
+  "model": "models/CartPole-v1/ppo_16x8.pt",
+  "definitions": {
+    "close_call": "output gap <= 10th percentile of test steps (0.0366482)",
+    "rare_state": "a feature outside the min-max range of the decompilation states",
+    "switch_moment": "original action changes within 2 steps",
+    "float_tie": "the network's two best float32 outputs are within 4 float32 spacings (equal up to rounding)",
+    "priority": "float_tie > rare_state > close_call > switch_moment > other"
+  },
+  "reference_range": {
+    "low": [
+      -1.780051350593567,
+      -0.4292363226413727,
+      -0.058054614812135696,
+      -0.43606218695640564
+    ],
+    "high": [
+      0.11688140779733658,
+      0.3975631594657898,
+      0.04871268570423126,
+      0.39222806692123413
+    ]
+  },
+  "base_rates_pct": {
+    "float_tie": 0.0,
+    "rare_state": 1.57,
+    "close_call": 9.99,
+    "switch_moment": 88.44,
+    "other": 0.0
+  },
+  "baselines": [
+    {
+      "method": "baseline hand rule",
+      "description": "Push towards the side the pole is falling: pole angle plus its angular velocity.",
+      "code": "def decompiled_policy(obs):\n    cart_x, cart_v, pole_theta, pole_omega = obs\n    return 1 if pole_theta + pole_omega > 0 else 0\n",
+      "ast_nodes": 30,
+      "num_episodes": 100,
+      "steps_evaluated": 50000,
+      "step_agreement_pct": 83.892,
+      "step_agreement_ci95": [
+        83.274,
+        84.55
+      ],
+      "perfect_episodes": 0,
+      "perfect_episodes_ci95": [
+        0.0,
+        3.699
+      ],
+      "episode_agreement_pct": [
+        80.8,
+        81.6,
+        81.0,
+        82.2,
+        87.6,
+        84.0,
+        80.6,
+        83.0,
+        83.4,
+        86.0,
+        88.0,
+        85.6,
+        83.8,
+        79.8,
+        83.2,
+        80.4,
+        78.4,
+        85.0,
+        86.4,
+        78.6,
+        87.4,
+        92.4,
+        83.4,
+        86.6,
+        85.0,
+        85.2,
+        85.2,
+        79.2,
+        78.2,
+        83.2,
+        83.2,
+        84.4,
+        86.8,
+        87.0,
+        87.2,
+        89.0,
+        83.2,
+        84.8,
+        79.2,
+        81.0,
+        85.4,
+        88.6,
+        79.8,
+        79.8,
+        83.0,
+        87.6,
+        84.6,
+        79.0,
+        87.8,
+        87.4,
+        88.6,
+        87.6,
+        81.4,
+        82.4,
+        84.0,
+        79.4,
+        80.0,
+        79.2,
+        79.2,
+        84.2,
+        89.4,
+        80.4,
+        82.6,
+        84.6,
+        85.6,
+        89.0,
+        84.8,
+        84.2,
+        84.0,
+        84.4,
+        83.4,
+        83.6,
+        88.0,
+        83.2,
+        87.4,
+        84.6,
+        89.6,
+        80.8,
+        87.6,
+        86.2,
+        83.6,
+        85.8,
+        80.2,
+        85.8,
+        78.8,
+        86.8,
+        89.0,
+        79.2,
+        81.6,
+        82.8,
+        80.4,
+        79.4,
+        79.4,
+        87.4,
+        82.8,
+        82.8,
+        84.4,
+        86.8,
+        88.6,
+        80.2
+      ],
+      "worst_episode_agreement_pct": 78.2,
+      "original_mean_return": 500.0,
+      "closed_loop_agreement_pct": 73.706,
+      "candidate_mean_return": 484.72,
+      "final_test": {
+        "num_episodes": 100,
+        "steps_evaluated": 50000,
+        "step_agreement_pct": 84.014,
+        "step_agreement_ci95": [
+          83.416,
+          84.612
+        ],
+        "perfect_episodes": 0,
+        "perfect_episodes_ci95": [
+          0.0,
+          3.699
+        ],
+        "worst_episode_agreement_pct": 78.4,
+        "original_mean_return": 500.0,
+        "closed_loop_agreement_pct": 74.316,
+        "candidate_mean_return": 483.41
+      },
+      "disagreements": {
+        "steps": 50000,
+        "disagreements": 8054,
+        "categories": {
+          "float_tie": {
+            "disagreements": 0,
+            "share_of_disagreements_pct": 0.0,
+            "share_of_all_steps_pct": 0.0,
+            "enrichment": null,
+            "error_rate_in_category_pct": null
+          },
+          "rare_state": {
+            "disagreements": 46,
+            "share_of_disagreements_pct": 0.57,
+            "share_of_all_steps_pct": 1.57,
+            "enrichment": 0.36,
+            "error_rate_in_category_pct": 5.845
+          },
+          "close_call": {
+            "disagreements": 2278,
+            "share_of_disagreements_pct": 28.28,
+            "share_of_all_steps_pct": 9.99,
+            "enrichment": 2.83,
+            "error_rate_in_category_pct": 45.615
+          },
+          "switch_moment": {
+            "disagreements": 5730,
+            "share_of_disagreements_pct": 71.14,
+            "share_of_all_steps_pct": 88.44,
+            "enrichment": 0.8,
+            "error_rate_in_category_pct": 12.958
+          },
+          "other": {
+            "disagreements": 0,
+            "share_of_disagreements_pct": 0.0,
+            "share_of_all_steps_pct": 0.0,
+            "enrichment": null,
+            "error_rate_in_category_pct": null
+          }
+        }
+      }
+    },
+    {
+      "method": "baseline random",
+      "description": "Uniform random action (fixed RNG seed 0).",
+      "code": "import random\n\ndef decompiled_policy(obs):\n    return random.randrange(2)\n",
+      "ast_nodes": 13,
+      "num_episodes": 100,
+      "steps_evaluated": 50000,
+      "step_agreement_pct": 50.198,
+      "step_agreement_ci95": [
+        49.766,
+        50.634
+      ],
+      "perfect_episodes": 0,
+      "perfect_episodes_ci95": [
+        0.0,
+        3.699
+      ],
+      "episode_agreement_pct": [
+        49.0,
+        47.6,
+        49.0,
+        51.2,
+        49.0,
+        49.4,
+        47.4,
+        49.8,
+        51.8,
+        49.6,
+        51.8,
+        52.0,
+        53.2,
+        52.0,
+        46.2,
+        52.2,
+        50.6,
+        47.4,
+        47.6,
+        50.2,
+        54.0,
+        52.2,
+        51.4,
+        52.2,
+        50.2,
+        49.0,
+        47.6,
+        49.8,
+        51.2,
+        51.8,
+        50.4,
+        49.4,
+        48.6,
+        55.4,
+        46.2,
+        50.2,
+        47.2,
+        52.0,
+        49.2,
+        52.6,
+        51.4,
+        51.2,
+        53.0,
+        49.2,
+        49.2,
+        50.2,
+        47.6,
+        50.2,
+        45.6,
+        52.0,
+        50.0,
+        51.2,
+        49.2,
+        46.2,
+        52.8,
+        49.8,
+        52.2,
+        46.4,
+        52.8,
+        50.0,
+        52.8,
+        47.0,
+        50.6,
+        47.6,
+        49.6,
+        48.8,
+        54.6,
+        49.2,
+        49.2,
+        45.6,
+        50.0,
+        53.8,
+        52.2,
+        47.8,
+        52.2,
+        50.4,
+        54.0,
+        49.8,
+        50.0,
+        49.6,
+        57.4,
+        49.6,
+        53.2,
+        48.6,
+        50.6,
+        50.0,
+        50.6,
+        50.6,
+        48.2,
+        53.8,
+        48.6,
+        50.0,
+        49.0,
+        48.8,
+        47.6,
+        50.6,
+        49.8,
+        49.6,
+        53.8,
+        46.8
+      ],
+      "worst_episode_agreement_pct": 45.6,
+      "original_mean_return": 500.0,
+      "closed_loop_agreement_pct": 49.978,
+      "candidate_mean_return": 23.07,
+      "final_test": {
+        "num_episodes": 100,
+        "steps_evaluated": 50000,
+        "step_agreement_pct": 49.774,
+        "step_agreement_ci95": [
+          49.336,
+          50.234
+        ],
+        "perfect_episodes": 0,
+        "perfect_episodes_ci95": [
+          0.0,
+          3.699
+        ],
+        "worst_episode_agreement_pct": 45.2,
+        "original_mean_return": 500.0,
+        "closed_loop_agreement_pct": 52.507,
+        "candidate_mean_return": 24.13
+      },
+      "disagreements": {
+        "steps": 50000,
+        "disagreements": 24904,
+        "categories": {
+          "float_tie": {
+            "disagreements": 0,
+            "share_of_disagreements_pct": 0.0,
+            "share_of_all_steps_pct": 0.0,
+            "enrichment": null,
+            "error_rate_in_category_pct": null
+          },
+          "rare_state": {
+            "disagreements": 402,
+            "share_of_disagreements_pct": 1.61,
+            "share_of_all_steps_pct": 1.57,
+            "enrichment": 1.03,
+            "error_rate_in_category_pct": 51.08
+          },
+          "close_call": {
+            "disagreements": 2451,
+            "share_of_disagreements_pct": 9.84,
+            "share_of_all_steps_pct": 9.99,
+            "enrichment": 0.99,
+            "error_rate_in_category_pct": 49.079
+          },
+          "switch_moment": {
+            "disagreements": 22051,
+            "share_of_disagreements_pct": 88.54,
+            "share_of_all_steps_pct": 88.44,
+            "enrichment": 1.0,
+            "error_rate_in_category_pct": 49.868
+          },
+          "other": {
+            "disagreements": 0,
+            "share_of_disagreements_pct": 0.0,
+            "share_of_all_steps_pct": 0.0,
+            "enrichment": null,
+            "error_rate_in_category_pct": null
+          }
+        }
+      }
+    }
+  ],
+  "programs": {
+    "tree depth 2": {
+      "steps": 50000,
+      "disagreements": 9375,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 53,
+          "share_of_disagreements_pct": 0.57,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.36,
+          "error_rate_in_category_pct": 6.734
+        },
+        "close_call": {
+          "disagreements": 2397,
+          "share_of_disagreements_pct": 25.57,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 2.56,
+          "error_rate_in_category_pct": 47.998
+        },
+        "switch_moment": {
+          "disagreements": 6925,
+          "share_of_disagreements_pct": 73.87,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.84,
+          "error_rate_in_category_pct": 15.661
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "tree depth 4": {
+      "steps": 50000,
+      "disagreements": 4721,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 124,
+          "share_of_disagreements_pct": 2.63,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 1.67,
+          "error_rate_in_category_pct": 15.756
+        },
+        "close_call": {
+          "disagreements": 2063,
+          "share_of_disagreements_pct": 43.7,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 4.38,
+          "error_rate_in_category_pct": 41.31
+        },
+        "switch_moment": {
+          "disagreements": 2534,
+          "share_of_disagreements_pct": 53.68,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.61,
+          "error_rate_in_category_pct": 5.731
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "tree depth 6": {
+      "steps": 50000,
+      "disagreements": 3834,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 48,
+          "share_of_disagreements_pct": 1.25,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.8,
+          "error_rate_in_category_pct": 6.099
+        },
+        "close_call": {
+          "disagreements": 1923,
+          "share_of_disagreements_pct": 50.16,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 5.02,
+          "error_rate_in_category_pct": 38.506
+        },
+        "switch_moment": {
+          "disagreements": 1863,
+          "share_of_disagreements_pct": 48.59,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.55,
+          "error_rate_in_category_pct": 4.213
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "tree depth 8": {
+      "steps": 50000,
+      "disagreements": 3611,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 48,
+          "share_of_disagreements_pct": 1.33,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.84,
+          "error_rate_in_category_pct": 6.099
+        },
+        "close_call": {
+          "disagreements": 1903,
+          "share_of_disagreements_pct": 52.7,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 5.28,
+          "error_rate_in_category_pct": 38.106
+        },
+        "switch_moment": {
+          "disagreements": 1660,
+          "share_of_disagreements_pct": 45.97,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.52,
+          "error_rate_in_category_pct": 3.754
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights certified": {
+      "steps": 50000,
+      "disagreements": 0,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": null,
+          "error_rate_in_category_pct": 0.0
+        },
+        "close_call": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": null,
+          "error_rate_in_category_pct": 0.0
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": null,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights certified 3 digits": {
+      "steps": 50000,
+      "disagreements": 462,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "close_call": {
+          "disagreements": 462,
+          "share_of_disagreements_pct": 100.0,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 10.01,
+          "error_rate_in_category_pct": 9.251
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights certified 4 digits": {
+      "steps": 50000,
+      "disagreements": 11,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "close_call": {
+          "disagreements": 11,
+          "share_of_disagreements_pct": 100.0,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 10.01,
+          "error_rate_in_category_pct": 0.22
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights empirical": {
+      "steps": 50000,
+      "disagreements": 0,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": null,
+          "error_rate_in_category_pct": 0.0
+        },
+        "close_call": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": null,
+          "error_rate_in_category_pct": 0.0
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": null,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights simplified 12 removed": {
+      "steps": 50000,
+      "disagreements": 94,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 1,
+          "share_of_disagreements_pct": 1.06,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.68,
+          "error_rate_in_category_pct": 0.127
+        },
+        "close_call": {
+          "disagreements": 93,
+          "share_of_disagreements_pct": 98.94,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 9.91,
+          "error_rate_in_category_pct": 1.862
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights simplified 15 removed": {
+      "steps": 50000,
+      "disagreements": 174,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 1,
+          "share_of_disagreements_pct": 0.57,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.37,
+          "error_rate_in_category_pct": 0.127
+        },
+        "close_call": {
+          "disagreements": 173,
+          "share_of_disagreements_pct": 99.43,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 9.95,
+          "error_rate_in_category_pct": 3.464
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights simplified 18 removed": {
+      "steps": 50000,
+      "disagreements": 113,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 2,
+          "share_of_disagreements_pct": 1.77,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 1.12,
+          "error_rate_in_category_pct": 0.254
+        },
+        "close_call": {
+          "disagreements": 98,
+          "share_of_disagreements_pct": 86.73,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 8.68,
+          "error_rate_in_category_pct": 1.962
+        },
+        "switch_moment": {
+          "disagreements": 13,
+          "share_of_disagreements_pct": 11.5,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.13,
+          "error_rate_in_category_pct": 0.029
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights simplified 21 removed": {
+      "steps": 50000,
+      "disagreements": 2077,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 2,
+          "share_of_disagreements_pct": 0.1,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.06,
+          "error_rate_in_category_pct": 0.254
+        },
+        "close_call": {
+          "disagreements": 740,
+          "share_of_disagreements_pct": 35.63,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 3.57,
+          "error_rate_in_category_pct": 14.818
+        },
+        "switch_moment": {
+          "disagreements": 1335,
+          "share_of_disagreements_pct": 64.28,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.73,
+          "error_rate_in_category_pct": 3.019
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights simplified 24 removed": {
+      "steps": 50000,
+      "disagreements": 7587,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 83,
+          "share_of_disagreements_pct": 1.09,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.7,
+          "error_rate_in_category_pct": 10.546
+        },
+        "close_call": {
+          "disagreements": 2151,
+          "share_of_disagreements_pct": 28.35,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 2.84,
+          "error_rate_in_category_pct": 43.072
+        },
+        "switch_moment": {
+          "disagreements": 5353,
+          "share_of_disagreements_pct": 70.55,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.8,
+          "error_rate_in_category_pct": 12.106
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights simplified 3 removed": {
+      "steps": 50000,
+      "disagreements": 499,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "close_call": {
+          "disagreements": 499,
+          "share_of_disagreements_pct": 100.0,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 10.01,
+          "error_rate_in_category_pct": 9.992
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights simplified 6 removed": {
+      "steps": 50000,
+      "disagreements": 445,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "close_call": {
+          "disagreements": 445,
+          "share_of_disagreements_pct": 100.0,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 10.01,
+          "error_rate_in_category_pct": 8.911
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    },
+    "weights simplified 9 removed": {
+      "steps": 50000,
+      "disagreements": 181,
+      "categories": {
+        "float_tie": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        },
+        "rare_state": {
+          "disagreements": 1,
+          "share_of_disagreements_pct": 0.55,
+          "share_of_all_steps_pct": 1.57,
+          "enrichment": 0.35,
+          "error_rate_in_category_pct": 0.127
+        },
+        "close_call": {
+          "disagreements": 180,
+          "share_of_disagreements_pct": 99.45,
+          "share_of_all_steps_pct": 9.99,
+          "enrichment": 9.96,
+          "error_rate_in_category_pct": 3.604
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 88.44,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.0,
+          "enrichment": null,
+          "error_rate_in_category_pct": null
+        }
+      }
+    }
+  },
+  "seconds": 38.2
+}

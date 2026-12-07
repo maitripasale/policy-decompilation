@@ -13,6 +13,9 @@ import os
 
 CROSS_SEED_METHODS = ("tree depth 2", "tree depth 4", "tree depth 6", "tree depth 8", "weights empirical",
                       "weights certified", "weights certified 4 digits", "weights certified 3 digits")
+DISAGREEMENT_METHODS = ("tree depth 4", "tree depth 8", "weights empirical", "weights certified",
+                        "weights certified 4 digits",
+                        "weights certified 3 digits", "baseline hand rule")
 KEY_METHODS = ("tree depth 4", "tree depth 8", "weights empirical", "weights certified",
                "weights certified 3 digits")
 
@@ -112,7 +115,78 @@ def cross_seed_section(env, results):
             continue
         final = f"{100.0 * f_match / f_steps:.2f}% / {f_perfect} of {f_eps}" if f_steps else "-"
         lines.append(f"| {method} | " + " | ".join(cells) + f" | {sum(agrees) / len(agrees):.2f}% | {final} |")
+    for name in ("baseline hand rule", "baseline random"):
+        cells, agrees, f_match, f_steps, f_perfect, f_eps = [], [], 0.0, 0, 0, 0
+        for r in results:
+            b = next((x for x in r.get("_analysis", {}).get("baselines", []) if x["method"] == name), None)
+            if b is None:
+                cells.append("-")
+                continue
+            agrees.append(b["step_agreement_pct"])
+            cells.append(f"{b['step_agreement_pct']:.2f}% / {b['perfect_episodes']}")
+            ft = b["final_test"]
+            f_match += ft["step_agreement_pct"] * ft["steps_evaluated"] / 100.0
+            f_steps += ft["steps_evaluated"]
+            f_perfect += ft["perfect_episodes"]
+            f_eps += ft["num_episodes"]
+        if agrees:
+            final = f"{100.0 * f_match / f_steps:.2f}% / {f_perfect} of {f_eps}" if f_steps else "-"
+            lines.append(f"| *{name}* | " + " | ".join(cells) + f" | {sum(agrees) / len(agrees):.2f}% | {final} |")
+    hand = next((b for r in results for b in r.get("_analysis", {}).get("baselines", [])
+                 if b["method"] == "baseline hand rule"), None)
+    if hand:
+        lines += ["", f"Hand rule ({hand['ast_nodes']} AST nodes, written before any result was seen): "
+                      f"{hand['description']} Its own return on the test seeds: {hand['candidate_mean_return']:.1f}."]
     lines.append("")
+    lines += disagreement_section(results)
+    return lines
+
+
+def disagreement_section(results):
+    """Where programs disagree with the original, pooled over training seeds."""
+    with_analysis = [r for r in results if "_analysis" in r]
+    if not with_analysis:
+        return []
+    cats = ("float_tie", "rare_state", "close_call", "switch_moment", "other")
+    lines = ["**Where programs disagree with the original** (test seeds, all agents pooled). "
+             "Each cell: share of the program's disagreements in that situation, and in brackets how many "
+             "times more often than that situation occurs overall. The first row is the base rate.", "",
+             "| Program | Disagreements | Float32 tie | Rare state | Close call | Switch moment | Other |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    total_steps, base = 0, {c: 0.0 for c in cats}
+    for r in with_analysis:
+        a = r["_analysis"]
+        steps = next(iter(a["programs"].values()))["steps"] if a["programs"] else 0
+        total_steps += steps
+        for c in cats:
+            base[c] += a["base_rates_pct"].get(c, 0.0) * steps / 100.0
+    lines.append("| *all test steps* | - | " + " | ".join(
+        f"{100.0 * base[c] / total_steps:.1f}%" for c in cats) + " |")
+    for method in DISAGREEMENT_METHODS:
+        n_dis, counts = 0, {c: 0 for c in cats}
+        for r in with_analysis:
+            a = r["_analysis"]
+            p = a["programs"].get(method) or next(
+                (b["disagreements"] for b in a["baselines"] if b["method"] == method), None)
+            if p is None:
+                break
+            n_dis += p["disagreements"]
+            for c in cats:
+                counts[c] += p["categories"].get(c, {}).get("disagreements", 0)
+        else:
+            if not n_dis:
+                lines.append(f"| {method} | 0 | - | - | - | - | - |")
+                continue
+            cells = []
+            for c in cats:
+                share = counts[c] / n_dis
+                rate = base[c] / total_steps
+                cells.append(f"{100.0 * share:.1f}% (x{share / rate:.1f})" if rate > 0 else f"{100.0 * share:.1f}%")
+            lines.append(f"| {method} | {n_dis} | " + " | ".join(cells) + " |")
+    d = with_analysis[0]["_analysis"]["definitions"]
+    lines += ["", f"Float32 tie: {d.get('float_tie', 'n/a')}. Close call: the original's best and second-best outputs are within its 10% smallest gaps. "
+                  f"Rare state: {d['rare_state']}. Switch moment: {d['switch_moment']}. "
+                  f"Each step gets the first category that applies ({d['priority']}).", ""]
     return lines
 
 
@@ -143,6 +217,10 @@ def main():
     for path in sorted(glob.glob(os.path.join("results", "*", "seed*", "results.json"))):
         with open(path, encoding="utf-8") as f:
             res = json.load(f)
+        analysis = os.path.join(os.path.dirname(path), "analysis.json")
+        if os.path.exists(analysis):
+            with open(analysis, encoding="utf-8") as f:
+                res["_analysis"] = json.load(f)
         by_env.setdefault(res["env"], []).append(res)
     for path in sorted(glob.glob(os.path.join("results", "*", "results.json"))):
         if os.path.basename(os.path.dirname(path)) == "planted":
