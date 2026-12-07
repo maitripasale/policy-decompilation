@@ -139,15 +139,16 @@ def cmd_demo(args):
 # RESEARCH PIPELINE COMMANDS
 # -----------------------------------------------------------------------------
 def cmd_train_rl(args):
-    from train_sb3 import train
+    from train_sb3 import train, with_training_seed
     with open(args.config, encoding="utf-8") as f:
-        train(json.load(f))
+        config = json.load(f)
+    train(config if args.seed is None else with_training_seed(config, args.seed))
 
 
 def cmd_benchmark(args):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from benchmark import run
-    run(args.env, args.model, "results", args.tag, args.curve_points)
+    run(args.env, args.model, "results", args.tag, args.curve_points, training_seed=args.seed)
 
 
 def cmd_decompile_weights(args):
@@ -253,10 +254,14 @@ def main():
     # --- Research pipeline (multi-environment) ---------------------------------
     p_tsb = subparsers.add_parser("train-rl", help="Train a ReLU policy with SB3 from a JSON config")
     p_tsb.add_argument("config", help="e.g. configs/MountainCar-v0.json")
+    p_tsb.add_argument("--seed", type=int, default=None,
+                       help="Training seed (default: the config's). Seed k != 0 saves to *_s<k>.pt")
 
     p_bench = subparsers.add_parser("benchmark", help="Run every decompiler on one environment")
     p_bench.add_argument("--env", default="CartPole-v1")
-    p_bench.add_argument("--model", default=None, help="Defaults to the environment's registered model")
+    p_bench.add_argument("--seed", type=int, default=0,
+                         help="Training seed of the registered model to benchmark (0, 1, 2, ...)")
+    p_bench.add_argument("--model", default=None, help="Explicit model path (overrides --seed)")
     p_bench.add_argument("--tag", default=None)
     p_bench.add_argument("--curve-points", type=int, default=10)
 

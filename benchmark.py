@@ -3,12 +3,19 @@
 Runs every decompilation method on one environment under the same protocol
 and writes results to results/<env_id>/.
 
-    python benchmark.py --env MountainCar-v0
-    python benchmark.py --env CartPole-v1 --model models/trained_policy.pt --tag legacy
+    python benchmark.py --env MountainCar-v0              # training seed 0 -> results/MountainCar-v0/seed0/
+    python benchmark.py --env MountainCar-v0 --seed 2     # training seed 2 -> results/MountainCar-v0/seed2/
+    python benchmark.py --env CartPole-v1 --model models/trained_policy.pt --tag legacy-reinforce
+
+Every result is scored on the test seeds (1000-1099). The main methods are
+also scored once on the held-out final seeds (3000-3099), which no design
+choice has used. results.json records the git commit and library versions.
 """
 import argparse
 import json
 import os
+import platform
+import subprocess
 import sys
 import time
 
@@ -32,10 +39,39 @@ def float32_box(bounds):
     return lo, hi
 
 
-def run(env_id, model_path=None, out_root="results", tag=None, curve_points=10, tree_depths=(2, 4, 6, 8)):
+FINAL_TEST_METHODS = ("tree depth 2", "tree depth 4", "tree depth 6", "tree depth 8", "weights empirical",
+                      "weights certified", "weights certified 4 digits", "weights certified 3 digits")
+
+
+def provenance():
+    """Which code produced a result: git commit, uncommitted changes, library versions."""
+    here = os.path.dirname(os.path.abspath(__file__))
+
+    def git(*args):
+        try:
+            return subprocess.run(["git", *args], cwd=here, capture_output=True, text=True,
+                                  timeout=10).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return None
+
+    import sklearn
+    import torch
+    status = git("status", "--porcelain", "--untracked-files=no")
+    return {"git_commit": git("rev-parse", "HEAD") or "unavailable",
+            "uncommitted_changes": None if status is None else bool(status),
+            "python": platform.python_version(), "numpy": np.__version__, "torch": torch.__version__,
+            "gymnasium": gym.__version__, "scikit_learn": sklearn.__version__, "platform": platform.platform()}
+
+
+def run(env_id, model_path=None, out_root="results", tag=None, curve_points=10, tree_depths=(2, 4, 6, 8),
+        training_seed=0):
     spec = get_spec(env_id)
-    model_path = model_path or spec.default_model
-    out_dir = os.path.join(out_root, spec.env_id + (f"_{tag}" if tag else ""))
+    explicit_model = bool(model_path)
+    if explicit_model:
+        out_dir = os.path.join(out_root, spec.env_id + (f"_{tag}" if tag else ""))
+    else:
+        model_path = spec.model_path(training_seed)
+        out_dir = os.path.join(out_root, spec.env_id + (f"_{tag}" if tag else ""), f"seed{training_seed}")
     os.makedirs(os.path.join(out_dir, "programs"), exist_ok=True)
 
     probe = gym.make(spec.env_id, **spec.env_kwargs)
@@ -54,12 +90,15 @@ def run(env_id, model_path=None, out_root="results", tag=None, curve_points=10, 
           f"test on {len(test_states)} states ({len(spec.test_seeds)} episodes)")
 
     rows = []
+    final_fns = {}
 
     def record(method, fn, code, extra=None):
         metrics = evaluate_candidate(spec.env_id, original, fn, spec.test_seeds,
                                      spec.env_kwargs, original_rollouts=test)
         row = {"method": method, "ast_nodes": count_ast_nodes(code), **metrics, **(extra or {})}
         rows.append(row)
+        if method in FINAL_TEST_METHODS:
+            final_fns[method] = fn
         fname = method.replace(" ", "_").replace("/", "-")
         with open(os.path.join(out_dir, "programs", f"{fname}.py"), "w", encoding="utf-8") as f:
             f.write(code)
@@ -100,15 +139,30 @@ def run(env_id, model_path=None, out_root="results", tag=None, curve_points=10, 
                 n = min(step, total - done)
                 cert.simplify_neurons(n)
                 done += n
-                record(f"weights simplified -{done} neurons", cert.compiled_fn(3), cert.code(3),
+                record(f"weights simplified {done} removed", cert.compiled_fn(3), cert.code(3),
                        {"kept_neurons": cert.folded.num_kept, "linearised": list(cert.linearised)})
 
-    result = {"env": spec.env_id, "model": model_path, "hidden_dims": list(policy.hidden_dims),
+    final_test = {}
+    if final_fns:
+        print(f"[*] Held-out final test (seeds {spec.final_test_seeds.start}-{spec.final_test_seeds.stop - 1})")
+        final_rolls = collect_rollouts(spec.env_id, original, spec.final_test_seeds, spec.env_kwargs)
+        for method, fn in final_fns.items():
+            m = evaluate_candidate(spec.env_id, original, fn, spec.final_test_seeds, spec.env_kwargs,
+                                   original_rollouts=final_rolls)
+            m.pop("episode_agreement_pct", None)
+            final_test[method] = m
+            print(f"    {method:<34} agree {m['step_agreement_pct']:>7.3f}% "
+                  f"| perfect {m['perfect_episodes']:>3}/{m['num_episodes']}", flush=True)
+
+    result = {"env": spec.env_id, "model": model_path, "training_seed": None if explicit_model else training_seed,
+              "hidden_dims": list(policy.hidden_dims),
               "model_info": {k: v for k, v in info.get("meta", {}).items() if k in ("best_eval", "config", "legacy")},
               "bounds_note": spec.bounds_note,
               "decompile_seeds": [spec.train_seeds.start, spec.train_seeds.stop],
               "test_seeds": [spec.test_seeds.start, spec.test_seeds.stop],
-              "rows": rows, "seconds": round(time.time() - t0, 1)}
+              "final_test_seeds": [spec.final_test_seeds.start, spec.final_test_seeds.stop],
+              "rows": rows, "final_test": final_test, "provenance": provenance(),
+              "seconds": round(time.time() - t0, 1)}
     with open(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
     plot_curve(rows, os.path.join(out_dir, "size_vs_agreement.png"), spec.env_id)
@@ -141,9 +195,10 @@ def plot_curve(rows, path, env_id):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--env", default="CartPole-v1")
-    ap.add_argument("--model", default=None, help="Defaults to the environment's registered model")
+    ap.add_argument("--seed", type=int, default=0, help="Training seed of the registered model (0, 1, 2, ...)")
+    ap.add_argument("--model", default=None, help="Explicit model path (overrides --seed)")
     ap.add_argument("--out", default="results")
     ap.add_argument("--tag", default=None, help="Suffix for the results folder")
     ap.add_argument("--curve-points", type=int, default=10)
     a = ap.parse_args()
-    run(a.env, a.model, a.out, a.tag, a.curve_points)
+    run(a.env, a.model, a.out, a.tag, a.curve_points, training_seed=a.seed)

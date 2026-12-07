@@ -21,8 +21,19 @@ class EnvSpec:
     bounds_note: str = ""
     train_seeds: range = range(500, 530)     # states used to decompile
     test_seeds: range = range(1000, 1100)    # unseen states used to evaluate
+    # Held-out final test: never used for any design choice; evaluated once per
+    # reported result. Disjoint from train (500s), test (1000s) and the training
+    # evaluation seeds (2000s).
+    final_test_seeds: range = range(3000, 3100)
     env_kwargs: Dict = field(default_factory=dict)
     default_model: str = ""
+
+    def model_path(self, training_seed: int = 0) -> str:
+        """Seed 0 is the registered model; seed k lives next to it as *_s<k>.pt."""
+        if training_seed == 0:
+            return self.default_model
+        root, ext = self.default_model.rsplit(".", 1)
+        return f"{root}_s{training_seed}.{ext}"
 
 
 # CartPole-v1 terminates when |cart_x| > 2.4 or |pole_theta| > 12 deg, so every

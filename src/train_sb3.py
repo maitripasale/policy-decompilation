@@ -1,7 +1,8 @@
 """
 Reproducible policy training with Stable-Baselines3 (DQN or PPO).
 
-    python src/train_sb3.py configs/MountainCar-v0.json
+    python src/train_sb3.py configs/MountainCar-v0.json        # the config's seed
+    python src/train_sb3.py configs/MountainCar-v0.json 1      # training seed 1 -> *_s1.pt
 
 The config fixes the algorithm, hyperparameters, network size and seed. The
 policy is exported to an `MLPPolicy` (ReLU only) every `eval_freq` steps,
@@ -57,6 +58,17 @@ def evaluate_policy_fixed_seeds(policy, env_id, seeds, env_kwargs=None):
     finally:
         env.close()
     return float(np.mean(returns)), float(np.min(returns))
+
+
+def with_training_seed(config: dict, seed: int) -> dict:
+    """Same config, different training seed. Seed k (k != the config's own seed)
+    saves next to the registered model as *_s<k>.pt, so seed 0 keeps its path."""
+    config = dict(config)
+    if int(seed) != int(config["seed"]):
+        root, ext = config["output"].rsplit(".", 1)
+        config["output"] = f"{root}_s{int(seed)}.{ext}"
+    config["seed"] = int(seed)
+    return config
 
 
 def train(config: dict) -> dict:
@@ -134,7 +146,8 @@ def train(config: dict) -> dict:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: python src/train_sb3.py configs/<env>.json")
+    if len(sys.argv) not in (2, 3):
+        sys.exit("usage: python src/train_sb3.py configs/<env>.json [training_seed]")
     with open(sys.argv[1], encoding="utf-8") as f:
-        train(json.load(f))
+        cfg = json.load(f)
+    train(with_training_seed(cfg, int(sys.argv[2])) if len(sys.argv) == 3 else cfg)

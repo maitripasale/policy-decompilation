@@ -23,6 +23,34 @@ import numpy as np
 ActionFn = Callable[[np.ndarray], int]
 
 
+def wilson_interval(successes: int, n: int, z: float = 1.959963984540054):
+    """95% Wilson score interval for a binomial proportion (returned in %)."""
+    if n == 0:
+        return [0.0, 100.0]
+    p = successes / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return [round(100.0 * max(0.0, centre - half), 3), round(100.0 * min(1.0, centre + half), 3)]
+
+
+def episode_bootstrap_interval(matches, lengths, reps: int = 2000, seed: int = 0):
+    """95% interval for pooled step agreement, resampling whole episodes.
+
+    Steps inside one episode are strongly correlated, so resampling steps would
+    understate the uncertainty; episodes are the independent unit.
+    """
+    matches = np.asarray(matches, dtype=np.float64)
+    lengths = np.asarray(lengths, dtype=np.float64)
+    if len(matches) == 0:
+        return [0.0, 100.0]
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(matches), size=(reps, len(matches)))
+    rates = matches[idx].sum(axis=1) / np.maximum(lengths[idx].sum(axis=1), 1)
+    lo, hi = np.percentile(rates, [2.5, 97.5])
+    return [round(100.0 * float(lo), 3), round(100.0 * float(hi), 3)]
+
+
 def _rollout(env, act: ActionFn, seed: int):
     obs, _ = env.reset(seed=seed)
     states, actions, total, done, truncated = [], [], 0.0, False, False
@@ -60,6 +88,7 @@ def evaluate_candidate(
     steps = matches = perfect = 0
     cl_steps = cl_matches = 0
     orig_returns, cand_returns, per_episode = [], [], []
+    ep_matches, ep_lengths = [], []
     try:
         for seed in seeds:
             if original_rollouts is not None and seed in original_rollouts:
@@ -72,6 +101,8 @@ def evaluate_candidate(
             perfect += int(ep_match == len(states))
             orig_returns.append(ret)
             per_episode.append(ep_match / max(len(states), 1))
+            ep_matches.append(ep_match)
+            ep_lengths.append(len(states))
 
             if closed_loop:
                 c_states, c_actions, c_ret, _ = _rollout(env, candidate, seed)
@@ -85,7 +116,10 @@ def evaluate_candidate(
         "num_episodes": len(seeds),
         "steps_evaluated": steps,
         "step_agreement_pct": round(100.0 * matches / max(steps, 1), 3),
+        "step_agreement_ci95": episode_bootstrap_interval(ep_matches, ep_lengths),
         "perfect_episodes": perfect,
+        "perfect_episodes_ci95": wilson_interval(perfect, len(seeds)),
+        "episode_agreement_pct": [round(100.0 * m / max(n, 1), 3) for m, n in zip(ep_matches, ep_lengths)],
         "worst_episode_agreement_pct": round(100.0 * min(per_episode), 3) if per_episode else 100.0,
         "original_mean_return": round(float(np.mean(orig_returns)), 2),
     }
