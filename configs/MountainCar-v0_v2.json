@@ -1,0 +1,31 @@
+{
+  "env_id": "MountainCar-v0",
+  "algo": "dqn",
+  "seed": 0,
+  "hidden_dims": [
+    32,
+    32
+  ],
+  "total_timesteps": 400000,
+  "eval_freq": 5000,
+  "eval_seeds": [
+    2000,
+    2020
+  ],
+  "success_threshold": -120,
+  "output": "models/MountainCar-v0/v2/dqn_32x32.pt",
+  "notes": "v2 (retrain, Dec 2026): same 32x32 network and RL Zoo hyperparameters as v1, but trained 400k steps instead of 150k with exploration over the first 100k steps (fraction 0.25) instead of 30k. Settings fixed before training; all three seeds reported whatever the outcome. v1 notes: Hyperparameters from RL Baselines3 Zoo (dqn.yml, MountainCar-v0); network shrunk from 256x256. Observations rescaled to [-1, 1] with the simulator's fixed bounds during training and folded exactly into the first layer on export. Without rescaling, a 32x32 network never reached the goal in 150k steps and a 64x64 one had not by 55k steps when stopped (velocity spans +-0.07 vs position 1.8).",
+  "hyperparams": {
+    "learning_rate": 0.004,
+    "batch_size": 128,
+    "buffer_size": 10000,
+    "learning_starts": 1000,
+    "gamma": 0.98,
+    "target_update_interval": 600,
+    "train_freq": 16,
+    "gradient_steps": 8,
+    "exploration_fraction": 0.25,
+    "exploration_final_eps": 0.07
+  },
+  "scale_obs_to_unit_box": true
+}
