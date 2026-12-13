@@ -682,6 +682,88 @@
         }
       }
     },
+    "weights certified rules": {
+      "steps": 20000,
+      "disagreements": 15,
+      "categories": {
+        "float_tie": {
+          "disagreements": 15,
+          "share_of_disagreements_pct": 100.0,
+          "share_of_all_steps_pct": 0.78,
+          "enrichment": 129.03,
+          "error_rate_in_category_pct": 9.677
+        },
+        "rare_state": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.06,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "close_call": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 9.22,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 20.2,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 69.75,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        }
+      }
+    },
+    "weights certified tight": {
+      "steps": 20000,
+      "disagreements": 15,
+      "categories": {
+        "float_tie": {
+          "disagreements": 15,
+          "share_of_disagreements_pct": 100.0,
+          "share_of_all_steps_pct": 0.78,
+          "enrichment": 129.03,
+          "error_rate_in_category_pct": 9.677
+        },
+        "rare_state": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 0.06,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "close_call": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 9.22,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "switch_moment": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 20.2,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        },
+        "other": {
+          "disagreements": 0,
+          "share_of_disagreements_pct": 0.0,
+          "share_of_all_steps_pct": 69.75,
+          "enrichment": 0.0,
+          "error_rate_in_category_pct": 0.0
+        }
+      }
+    },
     "weights empirical": {
       "steps": 20000,
       "disagreements": 14,
@@ -1093,5 +1175,5 @@
       }
     }
   },
-  "seconds": 27.9
+  "seconds": 63.7
 }

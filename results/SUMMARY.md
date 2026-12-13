@@ -16,12 +16,22 @@ Each seed cell: step agreement / perfect episodes out of 100, on test seeds 1000
 | tree depth 8 | 94.66% / 2 | 95.42% / 7 | 94.94% / 11 | 95.01% | 94.84% / 28 of 300 |
 | weights empirical | 100.00% / 100 | 100.00% / 100 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
 | weights certified | 100.00% / 100 | 100.00% / 100 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
+| weights certified tight | 100.00% / 100 | 100.00% / 100 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
+| weights certified rules | 100.00% / 100 | 100.00% / 100 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
 | weights certified 4 digits | 99.92% / 93 | 99.93% / 95 | 99.88% / 91 | 99.91% | 99.92% / 280 of 300 |
 | weights certified 3 digits | 99.51% / 63 | 99.62% / 76 | 99.28% / 61 | 99.47% | 99.55% / 217 of 300 |
 | *baseline hand rule* | 14.64% / 0 | 14.66% / 0 | 10.49% / 0 | 13.26% | 13.10% / 0 of 300 |
 | *baseline random* | 32.70% / 0 | 33.02% / 0 | 33.00% / 0 | 32.91% | 33.18% / 0 of 300 |
 
 Hand rule (30 AST nodes, written before any result was seen): Energy pumping: apply torque in the direction the first link is swinging. Its own return on the test seeds: -500.0.
+
+**Tighter bounds and certified rules** (both proven exact on the whole box). Switching neurons and exact-formula size with interval bounds -> with linear (CROWN-style) bounds; certified rules: regions where the network is proven to always pick one action, answered in one line, with the exact formula as fallback. Decided = share of visited states answered by a rule.
+
+| Seed | Switching neurons | Exact formula, AST nodes | Rules | Rules program, AST nodes | Decided (test) | Decided (final test) | Agreement, tight / rules |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 64 -> 64 | 9837 -> 9837 (+0%) | 8 | 10401 | 2.5% | 2.8% | 100.00% / 100.00% |
+| 1 | 64 -> 64 | 9805 -> 9805 (+0%) | 20 | 10941 | 9.1% | 8.1% | 100.00% / 100.00% |
+| 2 | 64 -> 62 | 9809 -> 9809 (+0%) | 10 | 10483 | 5.6% | 5.9% | 100.00% / 100.00% |
 
 **Where programs disagree with the original** (test seeds, all agents pooled). Each cell: share of the program's disagreements in that situation, and in brackets how many times more often than that situation occurs overall. The first row is the base rate.
 
@@ -52,12 +62,22 @@ Each seed cell: step agreement / perfect episodes out of 100, on test seeds 1000
 | tree depth 8 | 92.78% / 0 | 93.23% / 0 | 93.50% / 0 | 93.17% | 93.20% / 0 of 300 |
 | weights empirical | 100.00% / 100 | 100.00% / 100 | 100.00% / 99 | 100.00% | 100.00% / 299 of 300 |
 | weights certified | 100.00% / 100 | 100.00% / 100 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
+| weights certified tight | 100.00% / 100 | 100.00% / 100 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
+| weights certified rules | 100.00% / 100 | 100.00% / 100 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
 | weights certified 4 digits | 99.98% / 89 | 99.94% / 73 | 99.88% / 56 | 99.93% | 99.92% / 211 of 300 |
 | weights certified 3 digits | 99.08% / 1 | 99.61% / 18 | 99.68% / 25 | 99.46% | 99.42% / 36 of 300 |
 | *baseline hand rule* | 83.89% / 0 | 88.78% / 0 | 84.71% / 0 | 85.79% | 85.33% / 0 of 300 |
 | *baseline random* | 50.20% / 0 | 49.74% / 0 | 50.11% / 0 | 50.02% | 49.78% / 0 of 300 |
 
 Hand rule (30 AST nodes, written before any result was seen): Push towards the side the pole is falling: pole angle plus its angular velocity. Its own return on the test seeds: 484.7.
+
+**Tighter bounds and certified rules** (both proven exact on the whole box). Switching neurons and exact-formula size with interval bounds -> with linear (CROWN-style) bounds; certified rules: regions where the network is proven to always pick one action, answered in one line, with the exact formula as fallback. Decided = share of visited states answered by a rule.
+
+| Seed | Switching neurons | Exact formula, AST nodes | Rules | Rules program, AST nodes | Decided (test) | Decided (final test) | Agreement, tight / rules |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 24 -> 24 | 1650 -> 1650 (+0%) | 46 | 3114 | 35.6% | 36.5% | 100.00% / 100.00% |
+| 1 | 24 -> 24 | 1650 -> 1650 (+0%) | 82 | 3754 | 49.6% | 49.6% | 100.00% / 100.00% |
+| 2 | 24 -> 24 | 1656 -> 1656 (+0%) | 54 | 3402 | 29.6% | 30.2% | 100.00% / 100.00% |
 
 **Where programs disagree with the original** (test seeds, all agents pooled). Each cell: share of the program's disagreements in that situation, and in brackets how many times more often than that situation occurs overall. The first row is the base rate.
 
@@ -88,12 +108,22 @@ Each seed cell: step agreement / perfect episodes out of 100, on test seeds 1000
 | tree depth 8 | 97.75% / 22 | 0.63% / 0 | 98.54% / 2 | 65.64% | 61.34% / 16 of 300 |
 | weights empirical | 100.00% / 100 | 99.93% / 86 | 99.90% / 84 | 99.94% | 99.96% / 279 of 300 |
 | weights certified | 100.00% / 100 | 99.92% / 85 | 99.89% / 85 | 99.94% | 99.95% / 274 of 300 |
+| weights certified tight | 100.00% / 100 | 99.92% / 85 | 99.89% / 85 | 99.94% | 99.95% / 274 of 300 |
+| weights certified rules | 100.00% / 100 | 99.92% / 85 | 99.89% / 85 | 99.94% | 99.95% / 274 of 300 |
 | weights certified 4 digits | 99.92% / 89 | 1.97% / 0 | 62.14% / 0 | 54.68% | 49.31% / 84 of 300 |
 | weights certified 3 digits | 96.14% / 0 | 0.00% / 0 | 26.48% / 0 | 40.87% | 34.46% / 0 of 300 |
 | *baseline hand rule* | 84.54% / 0 | 58.80% / 0 | 45.15% / 0 | 62.83% | 60.98% / 0 of 300 |
 | *baseline random* | 33.37% / 0 | 32.58% / 0 | 33.59% / 0 | 33.18% | 33.23% / 0 of 300 |
 
 Hand rule (22 AST nodes, written before any result was seen): Energy pumping: push in the direction the car is already moving. Its own return on the test seeds: -128.7.
+
+**Tighter bounds and certified rules** (both proven exact on the whole box). Switching neurons and exact-formula size with interval bounds -> with linear (CROWN-style) bounds; certified rules: regions where the network is proven to always pick one action, answered in one line, with the exact formula as fallback. Decided = share of visited states answered by a rule.
+
+| Seed | Switching neurons | Exact formula, AST nodes | Rules | Rules program, AST nodes | Decided (test) | Decided (final test) | Agreement, tight / rules |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 52 -> 31 | 6473 -> 2930 (-55%) | 144 | 5298 | 96.0% | 95.8% | 100.00% / 100.00% |
+| 1 | 45 -> 36 | 5592 -> 3689 (-34%) | 43 | 4877 | 65.1% | 65.1% | 99.92% / 99.92% |
+| 2 | 28 -> 15 | 2692 -> 750 (-72%) | 92 | 2536 | 86.0% | 85.6% | 99.89% / 99.89% |
 
 **Where programs disagree with the original** (test seeds, all agents pooled). Each cell: share of the program's disagreements in that situation, and in brackets how many times more often than that situation occurs overall. The first row is the base rate.
 
@@ -110,6 +140,52 @@ Hand rule (22 AST nodes, written before any result was seen): Energy pumping: pu
 
 Float32 tie: the network's two best float32 outputs are within 4 float32 spacings (equal up to rounding). Close call: the original's best and second-best outputs are within its 10% smallest gaps. Rare state: a feature outside the min-max range of the decompilation states. Switch moment: original action changes within 2 steps. Each step gets the first category that applies (float_tie > rare_state > close_call > switch_moment > other).
 
+## MountainCar-v0_v2: 3 independently trained agent(s), seeds 0, 1, 2
+
+Original agents' mean return on evaluation seeds: seed 0: -108.8, seed 1: -125.8, seed 2: -100.2.
+
+Each seed cell: step agreement / perfect episodes out of 100, on test seeds 1000-1099. The last column pools the held-out final test (seeds 3000-3099) over all agents.
+
+| Method | Seed 0 | Seed 1 | Seed 2 | Mean agreement | Final test, pooled |
+|---|---:|---:|---:|---:|---:|
+| tree depth 2 | 92.38% / 0 | 49.04% / 0 | 34.43% / 0 | 58.62% | 58.08% / 0 of 300 |
+| tree depth 4 | 97.53% / 1 | 49.51% / 0 | 37.54% / 0 | 61.53% | 60.93% / 1 of 300 |
+| tree depth 6 | 98.78% / 28 | 49.51% / 0 | 38.13% / 0 | 62.14% | 61.46% / 26 of 300 |
+| tree depth 8 | 98.78% / 28 | 49.51% / 0 | 38.13% / 0 | 62.14% | 61.46% / 26 of 300 |
+| weights empirical | 100.00% / 100 | 100.00% / 100 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
+| weights certified | 100.00% / 100 | 99.99% / 99 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
+| weights certified tight | 100.00% / 100 | 99.99% / 99 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
+| weights certified rules | 100.00% / 100 | 99.99% / 99 | 100.00% / 100 | 100.00% | 100.00% / 300 of 300 |
+| weights certified 4 digits | 99.88% / 87 | 97.33% / 0 | 99.92% / 92 | 99.05% | 98.92% / 177 of 300 |
+| weights certified 3 digits | 98.92% / 20 | 52.44% / 0 | 98.80% / 27 | 83.39% | 81.22% / 55 of 300 |
+| *baseline hand rule* | 88.16% / 0 | 95.05% / 0 | 92.64% / 0 | 91.95% | 92.03% / 0 of 300 |
+| *baseline random* | 33.27% / 0 | 33.00% / 0 | 33.45% / 0 | 33.24% | 32.97% / 0 of 300 |
+
+Hand rule (22 AST nodes, written before any result was seen): Energy pumping: push in the direction the car is already moving. Its own return on the test seeds: -128.7.
+
+**Tighter bounds and certified rules** (both proven exact on the whole box). Switching neurons and exact-formula size with interval bounds -> with linear (CROWN-style) bounds; certified rules: regions where the network is proven to always pick one action, answered in one line, with the exact formula as fallback. Decided = share of visited states answered by a rule.
+
+| Seed | Switching neurons | Exact formula, AST nodes | Rules | Rules program, AST nodes | Decided (test) | Decided (final test) | Agreement, tight / rules |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 57 -> 55 | 7623 -> 7033 (-8%) | 128 | 9263 | 95.6% | 95.7% | 100.00% / 100.00% |
+| 1 | 23 -> 12 | 2022 -> 767 (-62%) | 57 | 1897 | 99.3% | 99.3% | 99.99% / 99.99% |
+| 2 | 44 -> 44 | 4521 -> 4521 (+0%) | 140 | 6945 | 97.4% | 97.8% | 100.00% / 100.00% |
+
+**Where programs disagree with the original** (test seeds, all agents pooled). Each cell: share of the program's disagreements in that situation, and in brackets how many times more often than that situation occurs overall. The first row is the base rate.
+
+| Program | Disagreements | Float32 tie | Rare state | Close call | Switch moment | Other |
+|---|---:|---:|---:|---:|---:|---:|
+| *all test steps* | - | 0.0% | 0.1% | 10.0% | 2.0% | 87.9% |
+| tree depth 4 | 13366 | 0.0% (x2.4) | 0.1% (x0.7) | 11.8% (x1.2) | 1.2% (x0.6) | 86.8% (x1.0) |
+| tree depth 8 | 13168 | 0.0% (x2.5) | 0.1% (x0.7) | 11.1% (x1.1) | 0.9% (x0.5) | 87.8% (x1.0) |
+| weights empirical | 0 | - | - | - | - | - |
+| weights certified | 1 | 100.0% (x6486.2) | 0.0% (x0.0) | 0.0% (x0.0) | 0.0% (x0.0) | 0.0% (x0.0) |
+| weights certified 4 digits | 375 | 0.5% (x34.6) | 0.0% (x0.0) | 99.5% (x10.0) | 0.0% (x0.0) | 0.0% (x0.0) |
+| weights certified 3 digits | 6553 | 0.0% (x2.0) | 0.0% (x0.0) | 15.7% (x1.6) | 0.1% (x0.0) | 84.2% (x1.0) |
+| baseline hand rule | 2704 | 0.1% (x4.8) | 0.0% (x0.0) | 56.6% (x5.7) | 16.7% (x8.5) | 26.6% (x0.3) |
+
+Float32 tie: the network's two best float32 outputs are within 4 float32 spacings (equal up to rounding). Close call: the original's best and second-best outputs are within its 10% smallest gaps. Rare state: a feature outside the min-max range of the decompilation states. Switch moment: original action changes within 2 steps. Each step gets the first category that applies (float_tie > rare_state > close_call > switch_moment > other).
+
 ## Per-agent detail
 
 ### Acrobot-v1, training seed 0  (policy [32, 32], `models/Acrobot-v1/dqn_32x32.pt`)
@@ -117,7 +193,7 @@ Float32 tie: the network's two best float32 outputs are within 4 float32 spacing
 Original policy: mean return -79.7 on evaluation seeds.  
 Certified box: cos/sin are bounded by definition; simulator clips both velocities (exact).  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a`; torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -128,6 +204,8 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 5592 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -86.4 (-86.4) |
 | weights certified | 9837 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -86.4 (-86.4) |
 | weights certified 3 digits | 9837 | 99.508% [99.36, 99.64] | 63/100 [53.22, 71.82] | 99.453% | -88.5 (-86.4) |
+| weights certified tight | 9837 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -86.4 (-86.4) |
+| weights certified rules | 10401 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -86.4 (-86.4) |
 | weights simplified 64 removed | 189 | 90.741% [89.73, 91.57] | 0/100 [0.00, 3.70] | 47.088% | -500.0 (-86.4) |
 | weights simplified 63 removed | 262 | 93.579% [92.58, 94.35] | 0/100 [0.00, 3.70] | 91.299% | -83.7 (-86.4) |
 
@@ -138,7 +216,7 @@ Neurons (certified): 0 dead, 0 always on, 64 switching of 64; 1048 linear region
 Original policy: mean return -77.5 on evaluation seeds.  
 Certified box: cos/sin are bounded by definition; simulator clips both velocities (exact).  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -149,6 +227,8 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 5919 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -85.0 (-85.0) |
 | weights certified | 9805 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -85.0 (-85.0) |
 | weights certified 3 digits | 9805 | 99.616% [99.47, 99.75] | 76/100 [66.77, 83.31] | 99.636% | -86.8 (-85.0) |
+| weights certified tight | 9805 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -85.0 (-85.0) |
+| weights certified rules | 10941 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -85.0 (-85.0) |
 | weights simplified 64 removed | 189 | 93.329% [92.08, 94.27] | 0/100 [0.00, 3.70] | 93.671% | -84.0 (-85.0) |
 
 Neurons (certified): 0 dead, 0 always on, 64 switching of 64; 984 linear regions visited on decompilation states; 0 test states outside the box.
@@ -158,7 +238,7 @@ Neurons (certified): 0 dead, 0 always on, 64 switching of 64; 984 linear regions
 Original policy: mean return -81.0 on evaluation seeds.  
 Certified box: cos/sin are bounded by definition; simulator clips both velocities (exact).  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -169,6 +249,8 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 5666 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -82.6 (-82.6) |
 | weights certified | 9809 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -82.6 (-82.6) |
 | weights certified 3 digits | 9809 | 99.282% [99.04, 99.49] | 61/100 [51.20, 69.98] | 99.341% | -82.4 (-82.6) |
+| weights certified tight | 9809 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -82.6 (-82.6) |
+| weights certified rules | 10483 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -82.6 (-82.6) |
 | weights simplified 64 removed | 189 | 90.311% [89.36, 91.17] | 0/100 [0.00, 3.70] | 87.558% | -84.5 (-82.6) |
 
 Neurons (certified): 0 dead, 0 always on, 64 switching of 64; 1067 linear regions visited on decompilation states; 0 test states outside the box.
@@ -178,7 +260,7 @@ Neurons (certified): 0 dead, 0 always on, 64 switching of 64; 1067 linear region
 Original policy: mean return 500.0 on evaluation seeds.  
 Certified box: cart_x and pole_theta: termination limits (exact). cart_v in [-3, 3] and pole_omega in [-3.5, 3.5]: assumed.  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a`; torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -189,6 +271,8 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 1023 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
 | weights certified | 1650 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
 | weights certified 3 digits | 1650 | 99.076% [98.98, 99.17] | 1/100 [0.18, 5.45] | 99.092% | 500.0 (500.0) |
+| weights certified tight | 1650 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
+| weights certified rules | 3114 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
 | weights simplified 24 removed | 62 | 84.826% [84.20, 85.47] | 0/100 [0.00, 3.70] | 75.750% | 500.0 (500.0) |
 | weights simplified 21 removed | 191 | 95.846% [94.92, 96.74] | 27/100 [19.27, 36.43] | 97.758% | 500.0 (500.0) |
 
@@ -199,7 +283,7 @@ Neurons (certified): 0 dead, 0 always on, 24 switching of 24; 77 linear regions 
 Original policy: mean return 500.0 on evaluation seeds.  
 Certified box: cart_x and pole_theta: termination limits (exact). cart_v in [-3, 3] and pole_omega in [-3.5, 3.5]: assumed.  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a`; torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -210,6 +294,8 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 1430 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
 | weights certified | 1650 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
 | weights certified 3 digits | 1650 | 99.608% [99.54, 99.67] | 18/100 [11.70, 26.67] | 99.544% | 500.0 (500.0) |
+| weights certified tight | 1650 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
+| weights certified rules | 3754 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
 | weights simplified 24 removed | 60 | 97.732% [96.67, 98.63] | 63/100 [53.22, 71.82] | 98.946% | 500.0 (500.0) |
 | weights simplified 21 removed | 195 | 99.174% [98.70, 99.55] | 35/100 [26.36, 44.75] | 99.074% | 500.0 (500.0) |
 
@@ -220,7 +306,7 @@ Neurons (certified): 0 dead, 0 always on, 24 switching of 24; 132 linear regions
 Original policy: mean return 500.0 on evaluation seeds.  
 Certified box: cart_x and pole_theta: termination limits (exact). cart_v in [-3, 3] and pole_omega in [-3.5, 3.5]: assumed.  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a`; torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -231,6 +317,8 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 812 | 99.998% [99.99, 100.00] | 99/100 [94.55, 99.82] | 99.998% | 500.0 (500.0) |
 | weights certified | 1656 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
 | weights certified 3 digits | 1656 | 99.684% [99.63, 99.74] | 25/100 [17.55, 34.30] | 99.654% | 500.0 (500.0) |
+| weights certified tight | 1656 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
+| weights certified rules | 3402 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | 500.0 (500.0) |
 | weights simplified 24 removed | 60 | 94.880% [93.90, 95.83] | 13/100 [7.76, 20.98] | 91.130% | 500.0 (500.0) |
 | weights simplified 21 removed | 207 | 99.836% [99.80, 99.87] | 44/100 [34.67, 53.77] | 99.824% | 500.0 (500.0) |
 
@@ -241,7 +329,7 @@ Neurons (certified): 0 dead, 0 always on, 24 switching of 24; 38 linear regions 
 Original policy: mean return -131.0 on evaluation seeds.  
 Certified box: Simulator clips both features to these limits (exact).  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a`; torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -252,6 +340,8 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 1072 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -138.3 (-138.3) |
 | weights certified | 6473 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -138.3 (-138.3) |
 | weights certified 3 digits | 6473 | 96.138% [95.31, 96.86] | 0/100 [0.00, 3.70] | 97.313% | -138.4 (-138.3) |
+| weights certified tight | 2930 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -138.3 (-138.3) |
+| weights certified rules | 5298 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -138.3 (-138.3) |
 | weights simplified 52 removed | 91 | 81.665% [79.48, 83.72] | 6/100 [2.78, 12.48] | 85.208% | -155.9 (-138.3) |
 | weights simplified 48 removed | 269 | 94.395% [93.84, 94.94] | 6/100 [2.78, 12.48] | 90.857% | -145.9 (-138.3) |
 
@@ -262,7 +352,7 @@ Neurons (certified): 7 dead, 5 always on, 52 switching of 64; 54 linear regions 
 Original policy: mean return -200.0 on evaluation seeds.  
 Certified box: Simulator clips both features to these limits (exact).  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -273,6 +363,8 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 91 | 99.930% [99.89, 99.96] | 86/100 [77.86, 91.47] | 99.920% | -200.0 (-200.0) |
 | weights certified | 5592 | 99.925% [99.89, 99.96] | 85/100 [76.72, 90.69] | 99.915% | -200.0 (-200.0) |
 | weights certified 3 digits | 5592 | 0.000% [0.00, 0.00] | 0/100 [0.00, 3.70] | 5.215% | -200.0 (-200.0) |
+| weights certified tight | 3689 | 99.925% [99.89, 99.96] | 85/100 [76.72, 90.69] | 99.915% | -200.0 (-200.0) |
+| weights certified rules | 4877 | 99.925% [99.89, 99.96] | 85/100 [76.72, 90.69] | 99.915% | -200.0 (-200.0) |
 | weights simplified 45 removed | 91 | 88.105% [86.67, 89.67] | 0/100 [0.00, 3.70] | 61.305% | -200.0 (-200.0) |
 
 Neurons (certified): 3 dead, 16 always on, 45 switching of 64; 1 linear regions visited on decompilation states; 0 test states outside the box.
@@ -282,7 +374,7 @@ Neurons (certified): 3 dead, 16 always on, 45 switching of 64; 1 linear regions 
 Original policy: mean return -183.3 on evaluation seeds.  
 Certified box: Simulator clips both features to these limits (exact).  
 Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
-Code: commit `7fa7b7a` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
 
 Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
 
@@ -293,10 +385,80 @@ Brackets are 95% intervals: step agreement resamples whole episodes; perfect epi
 | weights empirical | 183 | 99.897% [99.85, 99.94] | 84/100 [75.58, 89.91] | 99.908% | -185.3 (-185.3) |
 | weights certified | 2692 | 99.892% [99.83, 99.95] | 85/100 [76.72, 90.69] | 99.908% | -185.3 (-185.3) |
 | weights certified 3 digits | 2692 | 26.483% [24.76, 28.41] | 0/100 [0.00, 3.70] | 7.635% | -200.0 (-185.3) |
+| weights certified tight | 750 | 99.892% [99.83, 99.95] | 85/100 [76.72, 90.69] | 99.908% | -185.3 (-185.3) |
+| weights certified rules | 2536 | 99.892% [99.83, 99.95] | 85/100 [76.72, 90.69] | 99.908% | -185.3 (-185.3) |
 | weights simplified 28 removed | 97 | 52.539% [51.22, 53.75] | 0/100 [0.00, 3.70] | 29.580% | -200.0 (-185.3) |
 | weights simplified 24 removed | 297 | 73.382% [72.55, 74.29] | 0/100 [0.00, 3.70] | 29.580% | -200.0 (-185.3) |
 
 Neurons (certified): 14 dead, 22 always on, 28 switching of 64; 4 linear regions visited on decompilation states; 0 test states outside the box.
+
+### MountainCar-v0, training seed 0  (policy [32, 32], `models/MountainCar-v0/v2/dqn_32x32.pt`)
+
+Original policy: mean return -108.8 on evaluation seeds.  
+Certified box: Simulator clips both features to these limits (exact).  
+Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+
+Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
+
+| Method | AST nodes | Step agreement | Perfect episodes | Closed-loop agreement | Return (original) |
+|---|---:|---:|---:|---:|---:|
+| tree depth 4 | 85 | 97.528% [97.25, 97.81] | 1/100 [0.18, 5.45] | 93.601% | -114.4 (-109.2) |
+| tree depth 8 | 159 | 98.782% [98.57, 99.00] | 28/100 [20.14, 37.49] | 96.490% | -112.8 (-109.2) |
+| weights empirical | 3114 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -109.2 (-109.2) |
+| weights certified | 7623 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -109.2 (-109.2) |
+| weights certified 3 digits | 7623 | 98.920% [98.77, 99.07] | 20/100 [13.34, 28.88] | 98.736% | -108.4 (-109.2) |
+| weights certified tight | 7033 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -109.2 (-109.2) |
+| weights certified rules | 9263 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -109.2 (-109.2) |
+| weights simplified 57 removed | 97 | 88.466% [88.10, 88.81] | 0/100 [0.00, 3.70] | 51.374% | -178.7 (-109.2) |
+| weights simplified 54 removed | 242 | 91.423% [90.92, 91.92] | 0/100 [0.00, 3.70] | 63.533% | -146.5 (-109.2) |
+
+Neurons (certified): 6 dead, 1 always on, 57 switching of 64; 148 linear regions visited on decompilation states; 0 test states outside the box.
+
+### MountainCar-v0, training seed 1  (policy [32, 32], `models/MountainCar-v0/v2/dqn_32x32_s1.pt`)
+
+Original policy: mean return -125.8 on evaluation seeds.  
+Certified box: Simulator clips both features to these limits (exact).  
+Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+
+Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
+
+| Method | AST nodes | Step agreement | Perfect episodes | Closed-loop agreement | Return (original) |
+|---|---:|---:|---:|---:|---:|
+| tree depth 4 | 61 | 49.510% [49.10, 49.91] | 0/100 [0.00, 3.70] | 60.265% | -200.0 (-132.7) |
+| tree depth 8 | 61 | 49.510% [49.10, 49.91] | 0/100 [0.00, 3.70] | 60.265% | -200.0 (-132.7) |
+| weights empirical | 224 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -132.7 (-132.7) |
+| weights certified | 2022 | 99.992% [99.98, 100.00] | 99/100 [94.55, 99.82] | 99.992% | -132.7 (-132.7) |
+| weights certified 3 digits | 2022 | 52.441% [51.66, 53.19] | 0/100 [0.00, 3.70] | 26.880% | -200.0 (-132.7) |
+| weights certified tight | 767 | 99.992% [99.98, 100.00] | 99/100 [94.55, 99.82] | 99.992% | -132.7 (-132.7) |
+| weights certified rules | 1897 | 99.992% [99.98, 100.00] | 99/100 [94.55, 99.82] | 99.992% | -132.7 (-132.7) |
+| weights simplified 23 removed | 97 | 53.036% [52.11, 53.79] | 0/100 [0.00, 3.70] | 0.000% | -200.0 (-132.7) |
+
+Neurons (certified): 21 dead, 20 always on, 23 switching of 64; 4 linear regions visited on decompilation states; 0 test states outside the box.
+
+### MountainCar-v0, training seed 2  (policy [32, 32], `models/MountainCar-v0/v2/dqn_32x32_s2.pt`)
+
+Original policy: mean return -100.2 on evaluation seeds.  
+Certified box: Simulator clips both features to these limits (exact).  
+Decompiled on seeds 500-529, tested on unseen seeds 1000-1099.  
+Code: commit `f0c0ddf` (with uncommitted changes); torch 2.15.0+cpu, gymnasium 1.4.0, scikit-learn 1.9.1.
+
+Brackets are 95% intervals: step agreement resamples whole episodes; perfect episodes use the Wilson interval.
+
+| Method | AST nodes | Step agreement | Perfect episodes | Closed-loop agreement | Return (original) |
+|---|---:|---:|---:|---:|---:|
+| tree depth 4 | 103 | 37.537% [37.07, 38.04] | 0/100 [0.00, 3.70] | 36.140% | -200.0 (-102.4) |
+| tree depth 8 | 179 | 38.132% [37.65, 38.63] | 0/100 [0.00, 3.70] | 35.940% | -200.0 (-102.4) |
+| weights empirical | 1746 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -102.4 (-102.4) |
+| weights certified | 4521 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -102.4 (-102.4) |
+| weights certified 3 digits | 4521 | 98.799% [98.50, 99.06] | 27/100 [19.27, 36.43] | 99.078% | -100.9 (-102.4) |
+| weights certified tight | 4521 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -102.4 (-102.4) |
+| weights certified rules | 6945 | 100.000% [100.00, 100.00] | 100/100 [96.30, 100.00] | 100.000% | -102.4 (-102.4) |
+| weights simplified 44 removed | 97 | 87.273% [86.78, 87.70] | 0/100 [0.00, 3.70] | 45.158% | -157.0 (-102.4) |
+| weights simplified 40 removed | 290 | 96.015% [95.51, 96.45] | 0/100 [0.00, 3.70] | 96.536% | -103.7 (-102.4) |
+
+Neurons (certified): 20 dead, 0 always on, 44 switching of 64; 134 linear regions visited on decompilation states; 0 test states outside the box.
 
 ## Other runs
 
