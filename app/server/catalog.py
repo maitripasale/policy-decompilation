@@ -18,7 +18,7 @@ from .paths import RESULTS, project_path
 
 from agents import load_policy  # noqa: E402  (src/ is on sys.path via .paths)
 from baselines import HAND_RULES  # noqa: E402
-from envs import REGISTRY, get_spec  # noqa: E402
+from envs import REGISTRY, get_spec, split_version  # noqa: E402
 
 # Display order and readable labels for the method families.
 METHOD_GROUPS = (
@@ -109,7 +109,7 @@ def load_agent(env_id: str, seed: int):
 
 def saved_program(env_id: str, seed: int, method: str) -> str:
     if method == "baseline hand rule":
-        return HAND_RULES[env_id][1]
+        return HAND_RULES[split_version(env_id)[0]][1]
     path = os.path.join(run_dir(env_id, seed), "programs", program_file(method))
     if not os.path.exists(path):
         raise KeyError(f"No saved program {method!r} for {env_id} seed {seed}.")
@@ -144,9 +144,29 @@ def agent_methods(env_id: str, seed: int) -> List[Dict]:
     return out
 
 
+def env_keys() -> List[str]:
+    """Every environment the explorer can show: each registered environment,
+    followed by retrained versions found as results/<env>_<version>/seed<k>/."""
+    keys = []
+    for env_id in REGISTRY:
+        keys.append(env_id)
+        if os.path.isdir(RESULTS):
+            for name in sorted(os.listdir(RESULTS)):
+                base, version = split_version(name)
+                if base == env_id and version and version.startswith("v") and version[1:].isdigit():
+                    keys.append(name)
+    return [k for k in keys if available_seeds(k)]
+
+
+def is_known_env(key) -> bool:
+    return isinstance(key, str) and key in env_keys()
+
+
 def catalog() -> Dict:
     envs = []
-    for env_id, spec in REGISTRY.items():
+    for env_id in env_keys():
+        spec = get_spec(env_id)
+        base, version = split_version(env_id)
         seeds = available_seeds(env_id)
         if not seeds:
             continue
@@ -157,8 +177,12 @@ def catalog() -> Dict:
             cfg = res.get("model_info", {}).get("config", {})
             agents.append({"seed": s, "eval_return": best.get("mean"), "algo": cfg.get("algo", "").upper(),
                            "hidden_dims": res["hidden_dims"], "model": res["model"]})
+        info = dict(ENV_INFO.get(base, {"title": base, "goal": "", "max_steps": 500}))
+        if version:
+            info["title"] = f"{info['title']} {version}"
+            info["goal"] += f" Retrained agents ({version}); see configs/{base}_{version}.json."
         envs.append({
-            "id": env_id, **ENV_INFO.get(env_id, {"title": env_id, "goal": "", "max_steps": 500}),
+            "id": env_id, "base": base, "version": version, **info,
             "features": spec.feature_names, "actions": spec.action_names,
             "bounds": spec.certified_bounds, "bounds_note": spec.bounds_note,
             "test_seeds": [spec.test_seeds.start, spec.test_seeds.stop],

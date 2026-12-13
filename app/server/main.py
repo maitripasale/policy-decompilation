@@ -11,6 +11,7 @@ Routes (all JSON):
     POST /api/decompile  {env, seed, digits, certified}       regenerate code from the weights
     POST /api/episode    {env, seed, game_seed, method | code} network vs program, both games
     POST /api/evaluate   {env, seed, code, episodes}          quick agreement check of any code
+    GET  /api/regions?env=&seed=&x=&y=         certified-rules map on a 2D slice
 
 The server only listens on 127.0.0.1: /api/episode and /api/evaluate run Python
 code sent by the browser (for the "edit the program" feature), which is safe
@@ -29,9 +30,10 @@ from werkzeug.exceptions import HTTPException
 from . import catalog
 from .decompile_live import decompile
 from .paths import WEB
+from .regions import NotARulesProgram, region_map
 from .simulate import ProgramError, play_episode, program_for, quick_evaluate
 
-from envs import REGISTRY, get_spec  # noqa: E402
+from envs import get_spec  # noqa: E402
 
 log = logging.getLogger("explorer")
 _programs: dict = {}
@@ -54,7 +56,7 @@ def create_app() -> Flask:
 
     def env_and_seed(data) -> tuple:
         env_id = data.get("env")
-        if env_id not in REGISTRY:
+        if not catalog.is_known_env(env_id):
             raise BadRequest(f"Unknown environment {env_id!r}.")
         try:
             seed = int(data.get("seed", 0))
@@ -79,6 +81,7 @@ def create_app() -> Flask:
 
     @app.errorhandler(BadRequest)
     @app.errorhandler(ProgramError)
+    @app.errorhandler(NotARulesProgram)
     def _bad(e):
         return jsonify({"error": str(e)}), 400
 
@@ -96,7 +99,7 @@ def create_app() -> Flask:
 
     @app.get("/api/results/<env_id>")
     def api_results(env_id):
-        if env_id not in REGISTRY:
+        if not catalog.is_known_env(env_id):
             raise BadRequest(f"Unknown environment {env_id!r}.")
         return jsonify(catalog.env_results(env_id))
 
@@ -169,6 +172,19 @@ def create_app() -> Flask:
             raise ProgramError(f"The program crashed: {type(e).__name__}: {e}") from None
         result.update(method=name, ast_nodes=program.ast_nodes)
         return jsonify(result)
+
+    @app.get("/api/regions")
+    def api_regions():
+        env_id, seed = env_and_seed(request.args)
+        n_obs, _ = catalog.env_dims(env_id)
+        try:
+            x_dim = int(request.args.get("x", 0))
+            y_dim = int(request.args.get("y", 1))
+        except (TypeError, ValueError):
+            raise BadRequest("x and y must be feature indices.") from None
+        if not (0 <= x_dim < n_obs and 0 <= y_dim < n_obs) or x_dim == y_dim:
+            raise BadRequest("x and y must be two different feature indices.")
+        return jsonify(region_map(env_id, seed, x_dim, y_dim))
 
     # -- static frontend ------------------------------------------------------
     @app.get("/")

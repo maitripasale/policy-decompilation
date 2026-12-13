@@ -14,8 +14,11 @@ const RENDERERS = {
 // faster than real time for the slower simulators so episodes stay watchable.
 export const STEP_RATE = { "CartPole-v1": 50, "Acrobot-v1": 15, "MountainCar-v0": 30 };
 
+/** "MountainCar-v0_v2" (retrained agents) -> "MountainCar-v0" (the game). */
+export const baseEnv = (envId) => String(envId).split("_")[0];
+
 export function rendererFor(envId) {
-  const fn = RENDERERS[envId];
+  const fn = RENDERERS[baseEnv(envId)];
   if (!fn) throw new Error(`No renderer for ${envId}`);
   return fn;
 }

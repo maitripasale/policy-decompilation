@@ -8,8 +8,8 @@ const panel = $("#resultsPanel");
 
 const ROWS = [
   ["Behavioural imitation", ["tree depth 2", "tree depth 4", "tree depth 6", "tree depth 8"]],
-  ["Read from the weights", ["weights empirical", "weights certified", "weights certified 4 digits",
-    "weights certified 3 digits"]],
+  ["Read from the weights", ["weights empirical", "weights certified", "weights certified tight",
+    "weights certified rules", "weights certified 4 digits", "weights certified 3 digits"]],
   ["Baselines", ["baseline hand rule", "baseline random"]],
 ];
 

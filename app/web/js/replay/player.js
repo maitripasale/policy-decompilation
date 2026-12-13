@@ -3,7 +3,7 @@
 // per-step readout of the state, the network's outputs and both choices.
 import { $, escapeHtml } from "../util/dom.js";
 import { env, setState, state, subscribe } from "../state.js";
-import { fitCanvas, rendererFor, STEP_RATE, themeColors } from "../renderers/index.js";
+import { baseEnv, fitCanvas, rendererFor, STEP_RATE, themeColors } from "../renderers/index.js";
 
 const stages = {
   original: { fig: $("#stageNet"), canvas: $("#stageNet canvas"), summary: $("#netSummary") },
@@ -129,7 +129,7 @@ function syncControls() {
 
 function frame(now) {
   if (!state.playing) return;
-  const rate = (STEP_RATE[state.envId] || 30) * state.speed;
+  const rate = (STEP_RATE[baseEnv(state.envId)] || 30) * state.speed;
   carry += ((now - lastTime) / 1000) * rate;
   lastTime = now;
   const adv = Math.floor(carry);

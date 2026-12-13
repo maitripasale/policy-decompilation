@@ -13,7 +13,7 @@ const CATS = [
   ["switch_moment", "Switch moment", "The network changes its move within 2 steps of this one."],
   ["other", "Other", "None of the above."],
 ];
-const ORDER = ["tree depth 2", "tree depth 4", "tree depth 6", "tree depth 8", "weights empirical", "weights certified",
+const ORDER = ["tree depth 2", "tree depth 4", "tree depth 6", "tree depth 8", "weights empirical", "weights certified", "weights certified tight", "weights certified rules",
   "weights certified 4 digits", "weights certified 3 digits", "baseline hand rule"];
 
 export function renderFailures(results) {

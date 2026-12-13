@@ -173,3 +173,6 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 .data td[colspan] { text-align: left; font-style: italic; }
+
+/* Region map */
+.region-canvas { width: 100%; max-width: 720px; height: auto; display: block; margin: 8px 0; border-radius: var(--radius-sm); }

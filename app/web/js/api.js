@@ -25,4 +25,5 @@ export const api = {
   episode: (body) => post("/api/episode", body),
   evaluate: (body) => post("/api/evaluate", body),
   decompile: (body) => post("/api/decompile", body),
+  regions: (env, seed, x, y) => request(`/api/regions?${new URLSearchParams({ env, seed, x, y })}`),
 };

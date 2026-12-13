@@ -35,7 +35,8 @@ export function renderAbout() {
       <li><b>Exact is not short.</b> Exact programs have one line per switching neuron and can be long. Rounding and
           simplification shorten them but are lossy: see “Size vs faithfulness”.</li>
       <li><b>Training is not always successful.</b> MountainCar agent 1 never learned the task and agent 2 only partly;
-          they are kept because decompilation must work for whatever the network does, good or bad.</li>
+          they are kept because decompilation must work for whatever the network does, good or bad.
+          The “MountainCar v2” tab shows agents retrained for longer (same network size): all three reach the flag.</li>
       <li>The hand-written baseline rules were written before any result was seen and were not tuned.</li>
     </ul>
     <h3>Where the numbers come from</h3>

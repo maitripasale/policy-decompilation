@@ -9,6 +9,7 @@ import { fillAgents, fillMethods, initSetup, readGameSeed, setBusy, setGameSeed,
 import { renderResults } from "./panels/results.js";
 import { renderChart } from "./panels/chart.js";
 import { renderFailures } from "./panels/failures.js";
+import { renderRegions } from "./panels/regions.js";
 import { renderExplore } from "./panels/explore.js";
 import { renderAbout } from "./panels/about.js";
 
@@ -48,6 +49,7 @@ function renderTab() {
   const res = state.results[state.envId];
   if (activeTab === "results") renderResults(res, selectProgram);
   if (activeTab === "chart") renderChart(res, selectProgram);
+  if (activeTab === "regions") renderRegions();
   if (activeTab === "failures") renderFailures(res);
   if (activeTab === "explore") renderExplore(playCustom, () => currentCode);
   if (activeTab === "about") renderAbout();

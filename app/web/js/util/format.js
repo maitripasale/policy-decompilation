@@ -15,6 +15,8 @@ export function methodLabel(method) {
   let r;
   if ((r = m.match(/^tree depth (\d+)$/))) return `Decision tree, depth ${r[1]}`;
   if (m === "weights certified") return "Certified (exact)";
+  if (m === "weights certified tight") return "Certified, tighter bounds (exact)";
+  if (m === "weights certified rules") return "Certified rules + exact formula (exact)";
   if ((r = m.match(/^weights certified (\d+) digits$/))) return `Certified, rounded to ${r[1]} digits`;
   if (m === "weights empirical") return "Empirical folding (unproven)";
   if ((r = m.match(/^weights simplified (\d+) removed$/))) return `Simplified, ${r[1]} neurons removed`;

@@ -110,3 +110,60 @@ def test_frontend_is_served(client):
     r = client.get("/")
     assert r.status_code == 200 and b"Policy Decompilation Explorer" in r.data
     assert client.get("/js/main.js").status_code == 200
+
+
+def _has_rules_program():
+    return os.path.exists(os.path.join(ROOT, "results", ENV, "seed0", "programs", "weights_certified_rules.py"))
+
+
+@pytest.mark.skipif(not _has_rules_program(), reason="certified rules program not benchmarked yet")
+def test_region_map_matches_saved_rules_and_network(client):
+    r = client.get("/api/regions", query_string={"env": ENV, "seed": 0, "x": 2, "y": 3})
+    assert r.status_code == 200
+    d = r.get_json()
+    n = d["grid"] ** 2
+    assert len(d["rule"]) == n and len(d["network"]) == n
+    # Wherever the program answers with a proven rule, the network agrees.
+    assert all(net == rule for rule, net in zip(d["rule"], d["network"]) if rule >= 0)
+    assert d["x"]["name"] == "pole_theta" and d["y"]["name"] == "pole_omega"
+    assert 0.0 <= d["decided_pct"] <= 100.0
+
+
+def test_region_map_rejects_bad_axes(client):
+    r = client.get("/api/regions", query_string={"env": ENV, "seed": 0, "x": 1, "y": 1})
+    assert r.status_code == 400
+
+
+def test_parse_rules_reads_tree_and_exact_only_programs():
+    from app.server.regions import leaf_action, parse_rules
+    code = ("def exact_policy(obs):\n    a, b = obs\n    return 0\n\n\n"
+            "def decompiled_policy(obs):\n    \"\"\"doc\"\"\"\n    a, b = obs\n"
+            "    if a <= -0.5:\n        return 2  # right\n    else:\n"
+            "        if b <= 0.25:\n            return exact_policy(obs)\n        else:\n            return 0\n")
+    tree = parse_rules(code, ["a", "b"])
+    assert leaf_action(tree, [-1.0, 0.0]) == 2
+    assert leaf_action(tree, [0.0, 0.0]) is None
+    assert leaf_action(tree, [0.0, 1.0]) == 0
+    only = "def decompiled_policy(obs):\n    a, b = obs\n    score = a - b\n    return 1 if score > 0 else 0\n"
+    assert parse_rules(only, ["a", "b"]) == {"action": None}   # no rules: formula everywhere
+
+
+def _has_v2():
+    return os.path.exists(os.path.join(ROOT, "results", "MountainCar-v0_v2", "seed0", "results.json"))
+
+
+@pytest.mark.skipif(not _has_v2(), reason="MountainCar v2 results not present")
+def test_retrained_version_is_listed_and_playable(client):
+    envs = {e["id"]: e for e in client.get("/api/catalog").get_json()["environments"]}
+    v2 = envs["MountainCar-v0_v2"]
+    assert v2["base"] == "MountainCar-v0" and v2["version"] == "v2" and v2["title"] == "MountainCar v2"
+    assert [a["seed"] for a in v2["agents"]] == [0, 1, 2]
+    assert "/v2/" in v2["agents"][0]["model"]
+    r = client.post("/api/episode", json={"env": "MountainCar-v0_v2", "seed": 1, "game_seed": 1000,
+                                          "method": "weights certified"})
+    assert r.status_code == 200
+    assert client.get("/api/results/MountainCar-v0_v2").status_code == 200
+
+
+def test_unknown_version_is_rejected(client):
+    assert client.get("/api/results/MountainCar-v0_v9").status_code == 400
