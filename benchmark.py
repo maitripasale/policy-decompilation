@@ -29,6 +29,7 @@ from agents import load_policy  # noqa: E402
 from decompiler import PolicyDecompiler  # noqa: E402
 from envs import get_spec  # noqa: E402
 from evaluate import collect_rollouts, evaluate_candidate  # noqa: E402
+from compact_decompiler import CompactCertifiedDecompiler  # noqa: E402
 from exact_decompiler import ExactReLUDecompiler, count_ast_nodes  # noqa: E402
 
 
@@ -40,7 +41,8 @@ def float32_box(bounds):
 
 
 FINAL_TEST_METHODS = ("tree depth 2", "tree depth 4", "tree depth 6", "tree depth 8", "weights empirical",
-                      "weights certified", "weights certified 4 digits", "weights certified 3 digits")
+                      "weights certified", "weights certified 4 digits", "weights certified 3 digits",
+                      "weights certified tight", "weights certified rules")
 
 
 def provenance():
@@ -64,14 +66,15 @@ def provenance():
 
 
 def run(env_id, model_path=None, out_root="results", tag=None, curve_points=10, tree_depths=(2, 4, 6, 8),
-        training_seed=0):
+        training_seed=0, rule_splits=255, version=None):
     spec = get_spec(env_id)
     explicit_model = bool(model_path)
     if explicit_model:
         out_dir = os.path.join(out_root, spec.env_id + (f"_{tag}" if tag else ""))
     else:
-        model_path = spec.model_path(training_seed)
-        out_dir = os.path.join(out_root, spec.env_id + (f"_{tag}" if tag else ""), f"seed{training_seed}")
+        model_path = spec.model_path(training_seed, version)
+        folder = spec.env_id + (f"_{version}" if version else "") + (f"_{tag}" if tag else "")
+        out_dir = os.path.join(out_root, folder, f"seed{training_seed}")
     os.makedirs(os.path.join(out_dir, "programs"), exist_ok=True)
 
     probe = gym.make(spec.env_id, **spec.env_kwargs)
@@ -91,6 +94,7 @@ def run(env_id, model_path=None, out_root="results", tag=None, curve_points=10, 
 
     rows = []
     final_fns = {}
+    rule_decider = None
 
     def record(method, fn, code, extra=None):
         metrics = evaluate_candidate(spec.env_id, original, fn, spec.test_seeds,
@@ -130,6 +134,20 @@ def run(env_id, model_path=None, out_root="results", tag=None, curve_points=10, 
         for digits in (4, 3):
             record(f"weights certified {digits} digits", cert.compiled_fn(digits), cert.code(digits))
 
+        print("[*] Weights, certified with tighter bounds + certified rules")
+        compact = CompactCertifiedDecompiler(policy, spec.feature_names, spec.action_names).fit(
+            X, (lo, hi), max_splits=rule_splits)
+        csum = compact.summary()
+        print(f"    neurons (linear bounds): {csum['neurons_linear_bounds']} | "
+              f"rules {csum['certified_rules']} of {csum['regions']} regions")
+        record("weights certified tight", compact.compiled_fn(rules=False), compact.exact_code(),
+               {"neurons": csum["neurons_linear_bounds"], "neurons_interval": csum["neurons_interval_bounds"]})
+        record("weights certified rules", compact.compiled_fn(rules=True), compact.code(),
+               {"rules": {k: v for k, v in csum.items() if k != "history"},
+                "decided_by_rule_pct_test": round(100.0 * float(compact.decided(test_states).mean()), 2),
+                "rules_curve": csum["history"]})
+        rule_decider = compact
+
         total = summary["switching"]
         if total:
             print("[*] Simplification curve (lossy: linearise least important neurons)")
@@ -150,11 +168,14 @@ def run(env_id, model_path=None, out_root="results", tag=None, curve_points=10, 
             m = evaluate_candidate(spec.env_id, original, fn, spec.final_test_seeds, spec.env_kwargs,
                                    original_rollouts=final_rolls)
             m.pop("episode_agreement_pct", None)
+            if method == "weights certified rules" and rule_decider is not None:
+                states = np.concatenate([np.array(r[0]) for r in final_rolls.values()])
+                m["decided_by_rule_pct"] = round(100.0 * float(rule_decider.decided(states).mean()), 2)
             final_test[method] = m
             print(f"    {method:<34} agree {m['step_agreement_pct']:>7.3f}% "
                   f"| perfect {m['perfect_episodes']:>3}/{m['num_episodes']}", flush=True)
 
-    result = {"env": spec.env_id, "model": model_path, "training_seed": None if explicit_model else training_seed,
+    result = {"env": spec.env_id, "version": version, "model": model_path, "training_seed": None if explicit_model else training_seed,
               "hidden_dims": list(policy.hidden_dims),
               "model_info": {k: v for k, v in info.get("meta", {}).items() if k in ("best_eval", "config", "legacy")},
               "bounds_note": spec.bounds_note,
@@ -200,5 +221,8 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="results")
     ap.add_argument("--tag", default=None, help="Suffix for the results folder")
     ap.add_argument("--curve-points", type=int, default=10)
+    ap.add_argument("--rule-splits", type=int, default=255, help="Region splits for certified rules")
+    ap.add_argument("--version", default=None, help="Retrained model version, e.g. v2 (models/<env>/v2/)")
     a = ap.parse_args()
-    run(a.env, a.model, a.out, a.tag, a.curve_points, training_seed=a.seed)
+    run(a.env, a.model, a.out, a.tag, a.curve_points, training_seed=a.seed, rule_splits=a.rule_splits,
+        version=a.version)

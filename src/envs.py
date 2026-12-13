@@ -28,11 +28,16 @@ class EnvSpec:
     env_kwargs: Dict = field(default_factory=dict)
     default_model: str = ""
 
-    def model_path(self, training_seed: int = 0) -> str:
-        """Seed 0 is the registered model; seed k lives next to it as *_s<k>.pt."""
+    def model_path(self, training_seed: int = 0, version: Optional[str] = None) -> str:
+        """Seed 0 is the registered model; seed k lives next to it as *_s<k>.pt.
+        A retrained version lives in a subfolder: models/<env>/<version>/..."""
+        path = self.default_model
+        if version:
+            folder, name = path.rsplit("/", 1)
+            path = f"{folder}/{version}/{name}"
         if training_seed == 0:
-            return self.default_model
-        root, ext = self.default_model.rsplit(".", 1)
+            return path
+        root, ext = path.rsplit(".", 1)
         return f"{root}_s{training_seed}.{ext}"
 
 
@@ -77,7 +82,17 @@ ACROBOT = EnvSpec(
 REGISTRY: Dict[str, EnvSpec] = {s.env_id: s for s in (CARTPOLE, MOUNTAINCAR, ACROBOT)}
 
 
+def split_version(key: str) -> Tuple[str, Optional[str]]:
+    """'MountainCar-v0_v2' -> ('MountainCar-v0', 'v2'); 'CartPole-v1' -> ('CartPole-v1', None).
+    Gym ids never contain '_', so the first '_' separates a results-folder suffix."""
+    base, _, suffix = key.partition("_")
+    return base, (suffix or None)
+
+
 def get_spec(env_id: str) -> EnvSpec:
+    """Spec for an environment id, or for a versioned results key such as
+    'MountainCar-v0_v2' (same environment, retrained agents)."""
+    env_id = split_version(env_id)[0]
     if env_id not in REGISTRY:
         raise KeyError(f"No benchmark spec for {env_id!r}. Known: {sorted(REGISTRY)}")
     return REGISTRY[env_id]

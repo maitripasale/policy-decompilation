@@ -12,12 +12,13 @@ import json
 import os
 
 CROSS_SEED_METHODS = ("tree depth 2", "tree depth 4", "tree depth 6", "tree depth 8", "weights empirical",
-                      "weights certified", "weights certified 4 digits", "weights certified 3 digits")
+                      "weights certified", "weights certified tight", "weights certified rules",
+                      "weights certified 4 digits", "weights certified 3 digits")
 DISAGREEMENT_METHODS = ("tree depth 4", "tree depth 8", "weights empirical", "weights certified",
                         "weights certified 4 digits",
                         "weights certified 3 digits", "baseline hand rule")
 KEY_METHODS = ("tree depth 4", "tree depth 8", "weights empirical", "weights certified",
-               "weights certified 3 digits")
+               "weights certified tight", "weights certified rules", "weights certified 3 digits")
 
 
 def _ci(r, key):
@@ -138,8 +139,37 @@ def cross_seed_section(env, results):
         lines += ["", f"Hand rule ({hand['ast_nodes']} AST nodes, written before any result was seen): "
                       f"{hand['description']} Its own return on the test seeds: {hand['candidate_mean_return']:.1f}."]
     lines.append("")
+    lines += compact_section(results)
     lines += disagreement_section(results)
     return lines
+
+
+def compact_section(results):
+    """Tighter bounds and certified rules: size and coverage, per agent."""
+    rows = []
+    for r in results:
+        get = lambda m: next((x for x in r["rows"] if x["method"] == m), None)  # noqa: E731
+        cert, tight, rules = get("weights certified"), get("weights certified tight"), get("weights certified rules")
+        if not (cert and tight and rules):
+            continue
+        sw_i = tight["neurons_interval"]["switching"]
+        sw_l = tight["neurons"]["switching"]
+        info = rules["rules"]
+        final = r.get("final_test", {}).get("weights certified rules", {}).get("decided_by_rule_pct")
+        rows.append(f"| {r['training_seed']} | {sw_i} -> {sw_l} | {cert['ast_nodes']} -> {tight['ast_nodes']} "
+                    f"({100.0 * (tight['ast_nodes'] - cert['ast_nodes']) / cert['ast_nodes']:+.0f}%) | "
+                    f"{info['certified_rules']} | {rules['ast_nodes']} | {rules['decided_by_rule_pct_test']:.1f}% | "
+                    f"{'-' if final is None else f'{final:.1f}%'} | "
+                    f"{tight['step_agreement_pct']:.2f}% / {rules['step_agreement_pct']:.2f}% |")
+    if not rows:
+        return []
+    return ["**Tighter bounds and certified rules** (both proven exact on the whole box). "
+            "Switching neurons and exact-formula size with interval bounds -> with linear (CROWN-style) bounds; "
+            "certified rules: regions where the network is proven to always pick one action, answered in one line, "
+            "with the exact formula as fallback. Decided = share of visited states answered by a rule.", "",
+            "| Seed | Switching neurons | Exact formula, AST nodes | Rules | Rules program, AST nodes "
+            "| Decided (test) | Decided (final test) | Agreement, tight / rules |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|"] + rows + [""]
 
 
 def disagreement_section(results):
@@ -221,7 +251,9 @@ def main():
         if os.path.exists(analysis):
             with open(analysis, encoding="utf-8") as f:
                 res["_analysis"] = json.load(f)
-        by_env.setdefault(res["env"], []).append(res)
+        # Group by results folder (results/<env>[_<version>]/seed<k>/), so a
+        # retrained version of an environment gets its own section.
+        by_env.setdefault(os.path.basename(os.path.dirname(os.path.dirname(path))), []).append(res)
     for path in sorted(glob.glob(os.path.join("results", "*", "results.json"))):
         if os.path.basename(os.path.dirname(path)) == "planted":
             continue
